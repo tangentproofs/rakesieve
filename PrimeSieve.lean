@@ -56,7 +56,7 @@ lemma r_gt_p (p:Nat) : (∀r∈R p, r > p) := by
 /-- After removing multiples of all primes ≤ `P`, every remaining
 `n ∈ R P` with `n < P^2` is prime. This is the fact that lets a sieve
 queue primes below the horizon `P^2` without further partitioning. -/
-theorem mem_R_lt_sq_prime {P n : Nat} (_hP : Nat.Prime P)
+theorem mem_R_lt_sq_prime {P n : Nat}
     (hn : n ∈ R P) (hlt : n < P ^ 2) : Nat.Prime n := by
   by_contra hnp
   have hnpos : 0 < n := Nat.zero_lt_of_lt hn.left
@@ -67,6 +67,17 @@ theorem mem_R_lt_sq_prime {P n : Nat} (_hP : Nat.Prime P)
     exact (Nat.pow_lt_pow_iff_left (by decide : (2 : Nat) ≠ 0)).mp this
   have hmf_le : Nat.minFac n ≤ P := Nat.le_of_lt hmf_lt
   exact hn.right (Nat.minFac n) hmf_le (Nat.minFac_prime hne1) (Nat.minFac_dvd n)
+
+/-- A prime above `P` is in `R P`: its only prime factor is itself. -/
+theorem prime_mem_R {P n : Nat} (hn : Nat.Prime n) (hlt : P < n) : n ∈ R P := by
+  refine ⟨hn.two_le, ?_⟩
+  intro q hq hq' hdvd
+  have := (Nat.prime_dvd_prime_iff_eq hq' hn).mp hdvd
+  omega
+
+/-- Removing the multiples of more primes leaves less. -/
+theorem R_anti {P Q n : Nat} (h : P ≤ Q) (hn : n ∈ R Q) : n ∈ R P :=
+  ⟨hn.left, fun q hq => hn.right q (hq.trans h)⟩
 
 /- if p₁ is the next consecutive prime after p₀ then
   R p₁ = { n:(R p₀) | ¬ p₁∣n }

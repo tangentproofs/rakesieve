@@ -68,7 +68,8 @@ end NoEuclidCheck
 -- The headline theorems, the sieve step, and the `PrimeGen` instance the corollary runs through.
 #assert_no_euclid results_rakeSieve_never_empty results_rakeSieve_step
   results_rakeSieve_emits_every_prime results_exists_prime_gt_of_rakeSieve
-  results_three_mem_R_two results_three_le_of_mem_R_two
+  results_three_mem_R_two results_three_le_of_mem_R_two results_mem_R_lt_sq_prime
+  results_rakeSieve_mem_queue_iff results_rakeSieve_step_keeps_rake
   RakeSieve.next RakeSieve.survivor RakeSieve.init
 
 -- Control: the reference generator really does use Euclid, and the walk sees it.
@@ -78,3 +79,5 @@ end NoEuclidCheck
 #print axioms results_rakeSieve_step
 #print axioms results_rakeSieve_emits_every_prime
 #print axioms results_exists_prime_gt_of_rakeSieve
+#print axioms results_rakeSieve_mem_queue_iff
+#print axioms results_rakeSieve_step_keeps_rake

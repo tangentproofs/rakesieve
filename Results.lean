@@ -47,11 +47,18 @@ theorem results_exists_prime_gt_of_rakeSieve (n : Nat) :
     ∃ p, Nat.Prime p ∧ n < p :=
   exists_prime_gt_of_primeGen ({ state := RakeSieve.init } : PrimeSieve RakeSieve) n
 
-theorem results_mem_R_lt_sq_prime {P n : Nat} (hP : Nat.Prime P)
-    (hn : n ∈ R P) (hlt : n < P ^ 2) : Nat.Prime n :=
-  mem_R_lt_sq_prime hP hn hlt
+/-- After the multiples of every prime up to `P` are removed, everything left below `P^2` is
+prime. This is why the sieve can queue primes instead of partitioning its rake at every step. -/
+theorem results_mem_R_lt_sq_prime {P n : Nat} (hn : n ∈ R P) (hlt : n < P ^ 2) : Nat.Prime n :=
+  mem_R_lt_sq_prime hn hlt
 
-theorem results_ksBelowHorizon_prime (rs : RakeSieve) :
-    ∀ k ∈ rs.ksBelowHorizon, Nat.Prime k :=
-  RakeSieve.ksBelowHorizon_prime rs
+/-- **The queue is exact.** In every RakeSieve state, the queue holds exactly the primes between
+the candidate `c` and the bound: none is missing, and nothing in it is composite. -/
+theorem results_rakeSieve_mem_queue_iff (s : RakeSieve) (n : Nat) :
+    n ∈ s.q ↔ Nat.Prime n ∧ s.c < n ∧ n < s.bound :=
+  s.mem_q_iff n
 
+/-- **A step with a queued prime does not touch the rake**, so the rake does not grow. -/
+theorem results_rakeSieve_step_keeps_rake (s : RakeSieve) (h : s.q ≠ []) :
+    (nextState s).toSiftedRake = s.toSiftedRake :=
+  s.next_rake_of_q_ne_nil (c_prime RakeSieve s) (no_skipped_prime RakeSieve s) h
