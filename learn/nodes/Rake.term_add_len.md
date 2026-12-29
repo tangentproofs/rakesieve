@@ -28,7 +28,7 @@ quiz:
   - in RakeSieve.survivor, to find the term c + d
   - in Rake.sort
   answer: 0
-  explain: '`rw [Rake.term_add_len, hm₀]` (RakeSieve.lean line 82).'
+  explain: '`rw [Rake.term_add_len, hm₀]` (RakeSieve.lean line 86).'
 ---
 ## Plain English
 

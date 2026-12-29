@@ -21,7 +21,7 @@ Because [PrimeGen](#/node/PrimeGen)'s `P` returns an `NPrime`, every generator's
  [q("Can you build an `NPrime` holding 4?", ["Yes", "No: you would need a proof of `Nat.Prime 4`, which is false"], 1,
     "An `NPrime` is a subtype value: the number together with a proof that it is prime."),
   q("How is the number 2 packaged as an `NPrime` in this library?", ["`⟨2, Nat.prime_two⟩`", "`NPrime.mk 2`", "`2 : NPrime` with no proof"], 0,
-    "See `SimpleGen.start` (SimpleGen.lean line 39) and `RakeSieve.init` (RakeSieve.lean line 25)."),
+    "See `SimpleGen.start` (SimpleGen.lean line 39) and `RakeSieve.init` (RakeSieve.lean line 205)."),
   q("What does `(P g).prop` give you, for a generator state g?", ["the number", "a proof that the number is prime", "the next state"], 1,
     "`.prop` is the proof component of a subtype value; `exists_prime_gt_of_primeGen` uses it (PrimeGen.lean line 73).")])
 
@@ -98,11 +98,11 @@ On its own this says nothing about whether C really is the next prime. That job 
     "`next (s:α) (hC: Nat.Prime (C s)) (hN: nosk' (P s) (C s)): α` (PrimeSieve.lean line 9)."),
   q("After one step, what is the new prime P?", ["the old P + 1", "the old candidate C", "the new candidate"], 1, "`hNext` gives `P s' = C s`."),
   q("Does `PrimeSieveState` alone guarantee C is the least survivor?", ["Yes", "No, that is `PrimeSieveDriver`'s `hRmin`"], 1,
-    "`PrimeSieveDriver` adds `hCinR` and `hRmin` (PrimeSieve.lean lines 124–126).")])
+    "`PrimeSieveDriver` adds `hCinR` and `hRmin` (PrimeSieve.lean lines 150–152).")])
 
 node("PrimeSieveDriver", "PrimeSieveDriver: the candidate is the least survivor",
  "Two lines, 'C is in the residue R P' (what survives sieving up to P) and 'C is below everything in R P', are all a sieve needs to promise. From them alone the library proves C is prime and nothing was skipped, for every sieve.",
- PLAIN_R + r"""A `PrimeSieveDriver` for a sieve state type α (PrimeSieve.lean lines 124–126) adds two facts to [PrimeSieveState](#/node/PrimeSieveState), for every state g:
+ PLAIN_R + r"""A `PrimeSieveDriver` for a sieve state type α (PrimeSieve.lean lines 150–152) adds two facts to [PrimeSieveState](#/node/PrimeSieveState), for every state g:
 
 - `hCinR`: the candidate C g is in [R](#/node/R) (P g), i.e. it survived sieving by every prime up to P g;
 - `hRmin`: C g ≤ n for every n in R (P g), i.e. it is the *least* survivor.
@@ -112,21 +112,21 @@ The docstring describes a prime sieve as something that models the numbers > 1 c
 From them the library derives [c_prime](#/node/c_prime) (C is prime), [no_skipped_prime](#/node/no_skipped_prime) and [c_gt_p](#/node/c_gt_p), which is all that [nextState](#/node/nextState) needs.
 """,
  [q("Which two facts does a `PrimeSieveDriver` supply?", ["C is prime; C is odd", "C ∈ R P; C ≤ every element of R P", "P is prime; P < C"], 1, "`hCinR` and `hRmin`."),
-  q("Does a driver have to prove that C is prime?", ["Yes", "No, `c_prime` derives it from `hCinR` and `hRmin`"], 1, "PrimeSieve.lean lines 173–193."),
+  q("Does a driver have to prove that C is prime?", ["Yes", "No, `c_prime` derives it from `hCinR` and `hRmin`"], 1, "PrimeSieve.lean lines 199–219."),
   q("For the RakeSieve, where do `hCinR` and `hRmin` come from?", ["They are fields of the `RakeSieve` structure itself", "From Mathlib", "From `decide`"], 0,
-    "The `RakeSieve` structure carries `hCinR` and `hRmin` (RakeSieve.lean lines 11–12); the driver instance just reads them (lines 130–132).")])
+    "The `RakeSieve` structure carries `hCinR` and `hRmin` (RakeSieve.lean lines 158–159); the driver instance just reads them (RakeSieve.lean lines 332–334).")])
 
 node("PrimeSieve", "PrimeSieve: a wrapper that turns a sieve state into a generator",
  "It holds nothing but the state. The wrapper exists only so Lean's instance search can attach one generic proof, 'this is a prime generator', to every sieve at once.",
  r"""
 ## Plain English
 
-`PrimeSieve α` is a structure with one field, `state : α` (PrimeSieve.lean lines 211–212), for a type α that has [PrimeSieveState](#/node/PrimeSieveState) and [PrimeSieveDriver](#/node/PrimeSieveDriver) instances (the section `variable` line, PrimeSieve.lean line 210).
+`PrimeSieve α` is a structure with one field, `state : α` (PrimeSieve.lean lines 237–238), for a type α that has [PrimeSieveState](#/node/PrimeSieveState) and [PrimeSieveDriver](#/node/PrimeSieveDriver) instances (the section `variable` line, PrimeSieve.lean line 236).
 
 Its step is [PrimeSieve.next](#/node/PrimeSieve.next), which runs the sieve once with the proofs supplied automatically, and the [driver instance](#/node/instPrimeGenPrimeSieve) makes it a [PrimeGen](#/node/PrimeGen). The every-prime headline and the infinitude corollary use `PrimeSieve RakeSieve` with state `RakeSieve.init`.
 """,
- [q("How many fields does `PrimeSieve α` have?", ["one, `state`", "two", "four"], 0, "PrimeSieve.lean line 212."),
+ [q("How many fields does `PrimeSieve α` have?", ["one, `state`", "two", "four"], 0, "PrimeSieve.lean line 238."),
   q("Why wrap the state instead of making α itself a `PrimeGen`?", ["so a single generic instance can cover every sieve type without overlapping other instances", "for speed", "because Lean forbids it"], 0,
     "`instance : PrimeGen (PrimeSieve α)` is proved once for all α with the two sieve classes."),
-  q("Which classes must α have?", ["`PrimeSieveState` and `PrimeSieveDriver`", "`PrimeGen`", "`Ord`"], 0, "PrimeSieve.lean line 210.")],
- caveats=["The site's scanner reads section `variable`s by hand for this declaration (PrimeSieve.lean line 210); it does not run Lean."])
+  q("Which classes must α have?", ["`PrimeSieveState` and `PrimeSieveDriver`", "`PrimeGen`", "`Ord`"], 0, "PrimeSieve.lean line 236.")],
+ caveats=["The site's scanner reads section `variable`s by hand for this declaration (PrimeSieve.lean line 236); it does not run Lean."])

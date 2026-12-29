@@ -1,24 +1,20 @@
 ---
 id: RakeSieve
-title: 'RakeSieve: a sieve state that carries its own correctness proof'
-summary: 'Each state is data plus four proofs: its rake lists exactly the residue R p (the survivors of sieving
-  up to p), its candidate is the least element of R p, and the rake''s period has no prime factor above p. That
-  last proof keeps the sieve from ever running empty.'
+title: 'RakeSieve: a sieve state with a queue of known primes'
+summary: 'Each state has a rake, the current prime, the next prime and a queue of primes after that. The rake can
+  lag far behind the primes: it is only sifted again when the queue is empty.'
 review: draft
 authors:
 - grok-bot
-caveats:
-- 'The queue of primes below p² described in the README and issue #2 is on the unmerged branch `feature/rakesieve-queue-below-psq`
-  (PR #4), not in main.'
 quiz:
-- q: What does `hprop` say?
+- q: What does `hprop`, inherited from `SiftedRake`, say?
   type: choice
   choices:
-  - the rake's predicate holds exactly on R p
+  - the rake's predicate holds exactly on R sieved
   - p is prime
-  - the rake is sorted
+  - the queue is sorted
   answer: 0
-  explain: '`hprop : ∀ n:Nat, prop n ↔ n ∈ R p` (RakeSieve.lean line 10).'
+  explain: '`hprop : ∀ n:Nat, prop n ↔ n ∈ R sieved` (RakeSieve.lean line 27).'
 - q: Can you build a `RakeSieve` whose candidate is not the least element of R p?
   type: choice
   choices:
@@ -26,42 +22,34 @@ quiz:
   - No, `hRmin` must be proved
   answer: 1
   explain: Every value of the structure includes the proof `hRmin`.
-- q: Where does the candidate come from in `RakeSieve.next`?
+- q: Can `sieved` be smaller than `p`?
   type: choice
   choices:
-  - the rake's first term
-  - '`Nat.find`'
-  - a primality test
+  - Yes, that is the point of the queue
+  - No, they are always equal
   answer: 0
-  explain: '`let c₁ := rs.rake.term 0` (RakeSieve.lean line 102).'
-- q: What does `hdfac` say?
+  explain: '`hsieved : (sieved : Nat) ≤ p` (RakeSieve.lean line 157).'
+- q: Could the queue miss a prime between c and the bound?
   type: choice
   choices:
-  - every prime factor of the rake's period is ≤ p
-  - the rake has at most p sequences
-  - c divides the period
-  answer: 0
-  explain: '`hdfac : ∀ q, Nat.Prime q → q ∣ rm.rake.d → q ≤ p.val` (RakeSieve.lean line 15).'
-- q: Is `hdfac` an assumption that smuggles in infinitude of primes?
-  type: choice
-  choices:
-  - 'No: like `hCinR`, it is a field proved at `init` and re-proved by every step'
   - 'Yes'
-  answer: 0
-  explain: RakeSieve.lean lines 57–62 prove it for `init` and lines 126–136 for `next`.
+  - No, `hq` is an if-and-only-if
+  answer: 1
+  explain: See [results_rakeSieve_mem_queue_iff](#/node/results_rakeSieve_mem_queue_iff).
 ---
 ## Plain English
 
 **R stands for *residue*.** R p is the set of numbers ≥ 2 that no prime ≤ p divides: what is left after crossing out the multiples of every prime up to p ([R](#/node/R)). For example, R 2 is the odd numbers from 3 up.
 
-A `RakeSieve` (RakeSieve.lean lines 5–15) has:
+A `RakeSieve` (RakeSieve.lean lines 153–162) extends a [SiftedRake](#/node/SiftedRake), a rake that lists exactly [R](#/node/R) sieved, where `sieved` is the last prime whose multiples were removed. It adds:
 
-- `prop : Nat → Prop` and `rm : RakeMap prop`: a [RakeMap](#/node/RakeMap), i.e. a rake (a sorted list of arithmetic sequences with a common step) whose terms are exactly the numbers satisfying `prop`;
-- `p : NPrime`, the current prime, and `c : Nat`, the candidate;
-- `hprop`: **prop n ↔ n ∈ [R](#/node/R) p**, so the rake's terms are exactly the survivors of sieving up to p;
+- `p : NPrime`, the current prime, and `c : Nat`, the candidate for the next one;
+- `q : List Nat`, the queue: known primes after c;
+- `hsieved`: sieved ≤ p. The rake may be behind the current prime, but never ahead of it;
 - `hCinR`: c ∈ R p; `hRmin`: c ≤ r for every r ∈ R p;
-- `hdfac` (RakeSieve.lean line 15): **every prime factor of the rake's period d is ≤ p**. The period is the common step of the rake's sequences. It starts at 2 and is multiplied by each new prime, so it is in fact p# = 2·3·5·…·p, though Lean only states the factor bound.
+- `hqsort`: the queue is in increasing order;
+- `hq`: the queue has **exactly** the numbers left in the rake that are above c and below the [bound](#/node/SiftedRake.bound).
 
-So c is the least survivor, and by the generic lemmas it is the next prime. `hdfac` is what lets the sieve prove it never runs empty: c is a prime above p, so it does not divide d, and so the term c + d survives when c's multiples are removed ([RakeSieve.survivor](#/node/RakeSieve.survivor)). In the actual sieve, c is the rake's first term (RakeSieve.lean line 102).
+So c is the least member of R p, and by the generic lemmas it is the next prime. Everything in the queue is prime too, because of the p² fact: after the multiples of every prime up to P are removed, everything left below P² is prime ([results_mem_R_lt_sq_prime](#/node/results_mem_R_lt_sq_prime)).
 
-The commented-out field `Q : Array RakeMap` is the planned queue of primes below p² (issue #2, open pull request #4), not in this version.
+**Why keep a queue?** Removing the multiples of a prime j multiplies the number of sequences in the rake by about j − 1. With the queue, the rake at p = 109 has only 2, 3, 5, 7 and 11 removed, which is 480 sequences (RakeSieve.lean line 352).

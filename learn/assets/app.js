@@ -29,6 +29,7 @@ const reachable = decls.filter((d) => d.depth !== null);
 // driver instance that every sieve step goes through. The sieve's own guarantees first, then the corollary.
 const HEADLINES = ["results_rakeSieve_never_empty", "results_rakeSieve_step", "results_rakeSieve_emits_every_prime",
   "results_exists_prime_gt_of_rakeSieve", "instPrimeGenPrimeSieve", "results_exists_prime_gt_of_primeGen",
+  "results_rakeSieve_mem_queue_iff", "results_rakeSieve_step_keeps_rake", "results_mem_R_lt_sq_prime",
   "results_three_mem_R_two", "results_three_le_of_mem_R_two"];
 const STMT = statementSet(byId, HEADLINES);
 const stmtSet = new Set(STMT.defs);
@@ -120,7 +121,7 @@ function graphPage() {
           <div>Statement-level declarations: <b>${cov.n}</b> / ${cov.total} understood</div>
           <div class="progress-bar"><div style="width:${(100 * cov.n) / cov.total}%"></div></div>
           <p class="small muted">${HEADLINES.map((h) => `<a href="#/node/${encodeURIComponent(h)}">${esc(h)}</a>: ${understood(h) ? "statement understood" : "not yet"}`).join("<br>")}</p>
-          <p class="small muted">The whole library is about 1,400 lines of Lean in 10 built files, all rendered on the <a href="src/index.html">Source</a> pages.</p>
+          <p class="small muted">The whole library is about 1,650 lines of Lean in 10 built files, all rendered on the <a href="src/index.html">Source</a> pages.</p>
         </div>
         <div class="panel legend">
           <h3>Legend</h3>

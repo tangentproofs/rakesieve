@@ -23,10 +23,10 @@ quiz:
 - q: Where is it used?
   type: choice
   choices:
-  - RakeSieve.init and next set `prop := rm.pred`
+  - RakeSieve.init and SiftedRake.sift set `prop` to it
   - nowhere
   answer: 0
-  explain: RakeSieve.lean lines 26 and 97.
+  explain: '`prop := rm''.pred` (RakeSieve.lean line 100).'
 ---
 ## Plain English
 

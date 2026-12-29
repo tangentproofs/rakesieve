@@ -25,6 +25,11 @@
    "PrimeGen",
    "PrimeSieveState",
    "RakeSieve",
+   "RakeSieve.init",
+   "RakeSieve.pop",
+   "RakeSieve.refill",
+   "RakeSieve.refill_p",
+   "SiftedRake",
    "SimpleGen",
    "c_prime",
    "instCoeNPrimeNat",
@@ -176,10 +181,9 @@
   "proofDeps": [],
   "usedBy": [
    "MinPrimeGt",
-   "RakeSieve.next",
    "ex_prime_gt"
   ],
-  "depth": 3,
+  "depth": 4,
   "extracted": false
  },
  {
@@ -202,7 +206,7 @@
   "proofDeps": [],
   "usedBy": [
    "MinPrimeGt.p'",
-   "RakeSieve.next",
+   "SiftedRake.sift",
    "SimpleGen",
    "min_prime_gt",
    "r_next",
@@ -383,7 +387,9 @@
   "proofDeps": [],
   "usedBy": [
    "PrimeSieveState",
-   "RakeSieve.next"
+   "RakeSieve.next",
+   "RakeSieve.next_p",
+   "RakeSieve.next_rake_of_q_ne_nil"
   ],
   "depth": 2,
   "extracted": false
@@ -444,14 +450,25 @@
   "proofDeps": [],
   "usedBy": [
    "PrimeSieveDriver",
+   "R_anti",
    "RakeSieve",
    "RakeSieve.init",
-   "RakeSieve.next",
+   "RakeSieve.pop",
+   "SiftedRake",
+   "SiftedRake.head_le",
+   "SiftedRake.head_mem_R",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.prime_of_lt_bound",
+   "SiftedRake.survivor_of_mem",
+   "SiftedRake.term_iff_mem_R",
    "c_prime",
+   "mem_R_lt_sq_prime",
    "no_skipped_prime",
+   "prime_mem_R",
    "r_gt_p",
    "r_next",
    "r_next_prop",
+   "results_mem_R_lt_sq_prime",
    "results_three_le_of_mem_R_two",
    "results_three_mem_R_two",
    "three_le_of_mem_R_two",
@@ -530,9 +547,92 @@
   "proofDeps": [],
   "usedBy": [
    "RakeSieve.instPrimeSieveStateRakeSieve",
+   "RakeSieve.mem_q_iff",
    "RakeSieve.next",
-   "RakeSieve.survivor",
+   "RakeSieve.pop",
+   "SiftedRake.sieved_lt_head",
+   "SiftedRake.survivor_of_mem",
    "c_gt_p"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "mem_R_lt_sq_prime",
+  "name": "mem_R_lt_sq_prime",
+  "kind": "theorem",
+  "file": "PrimeSieve.lean",
+  "module": "PrimeSieve",
+  "line": 59,
+  "endLine": 69,
+  "statement": "theorem mem_R_lt_sq_prime {P n : Nat}\n    (hn : n ∈ R P) (hlt : n < P ^ 2) : Nat.Prime n",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "R"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "SiftedRake.prime_of_lt_bound",
+   "results_mem_R_lt_sq_prime"
+  ],
+  "depth": 1,
+  "extracted": false
+ },
+ {
+  "id": "prime_mem_R",
+  "name": "prime_mem_R",
+  "kind": "theorem",
+  "file": "PrimeSieve.lean",
+  "module": "PrimeSieve",
+  "line": 72,
+  "endLine": 76,
+  "statement": "theorem prime_mem_R {P n : Nat} (hn : Nat.Prime n) (hlt : P < n) : n ∈ R P",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "R"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.mem_q_iff",
+   "RakeSieve.pop",
+   "RakeSieve.refill",
+   "SiftedRake.head_prime",
+   "SiftedRake.sift"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "R_anti",
+  "name": "R_anti",
+  "kind": "theorem",
+  "file": "PrimeSieve.lean",
+  "module": "PrimeSieve",
+  "line": 79,
+  "endLine": 80,
+  "statement": "theorem R_anti {P Q n : Nat} (h : P ≤ Q) (hn : n ∈ R Q) : n ∈ R P",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "R"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.pop",
+   "RakeSieve.survivor"
   ],
   "depth": 2,
   "extracted": false
@@ -543,8 +643,8 @@
   "kind": "theorem",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 60,
-  "endLine": 96,
+  "line": 86,
+  "endLine": 122,
   "statement": "theorem r_next (p₀: Nat) (m: MinPrimeGt p₀) {n:Nat}\n  : (n ∈ R p₀ ∧ ¬↑m.p ∣ n) ↔ (n ∈ R m.p)",
   "variables": [],
   "truncated": false,
@@ -559,7 +659,7 @@
   "usedBy": [
    "r_next_prop"
   ],
-  "depth": 4,
+  "depth": 6,
   "extracted": false
  },
  {
@@ -568,8 +668,8 @@
   "kind": "theorem",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 110,
-  "endLine": 114,
+  "line": 136,
+  "endLine": 140,
   "statement": "theorem r_next_prop {p₀ n:Nat} {h₀ h₁: Nat → Prop} {m : MinPrimeGt p₀}\n  (hh₀: h₀ n ↔ n ∈ R p₀) (hh₁: h₁ n ↔ h₀ n ∧ ¬(m.p ∣ n))\n  : (h₁ n ↔ n ∈ R m.p)",
   "variables": [],
   "truncated": false,
@@ -585,9 +685,9 @@
    "r_next"
   ],
   "usedBy": [
-   "RakeSieve.next"
+   "SiftedRake.sift"
   ],
-  "depth": 3,
+  "depth": 5,
   "extracted": false
  },
  {
@@ -596,8 +696,8 @@
   "kind": "class",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 124,
-  "endLine": 126,
+  "line": 150,
+  "endLine": 152,
   "statement": "class PrimeSieveDriver (α : Type) [PrimeSieveState α] where\n  hCinR  (g:α) : C g ∈ R (P g)            -- C is an element of R\n  hRmin  (g:α) : ∀ n ∈ R (P g), C g ≤ n   -- C is min of R",
   "variables": [],
   "truncated": false,
@@ -628,8 +728,8 @@
   "kind": "theorem",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 129,
-  "endLine": 131,
+  "line": 155,
+  "endLine": 157,
   "statement": "theorem c_gt_p (α : Type) [PrimeSieveState α] [PrimeSieveDriver α] (g:α) : C g > P g",
   "variables": [],
   "truncated": false,
@@ -656,8 +756,8 @@
   "kind": "theorem",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 133,
-  "endLine": 151,
+  "line": 159,
+  "endLine": 177,
   "statement": "theorem no_skipped_prime (α : Type) [PrimeSieveState α] [PrimeSieveDriver α] (g:α)\n  : ¬ ∃ q:Nat, Nat.Prime q ∧ P g < q ∧ q < C g",
   "variables": [],
   "truncated": false,
@@ -677,7 +777,8 @@
    "hs_suffice",
    "instPrimeGenPrimeSieve",
    "nextState",
-   "results_rakeSieve_step"
+   "results_rakeSieve_step",
+   "results_rakeSieve_step_keeps_rake"
   ],
   "depth": 1,
   "extracted": false
@@ -688,8 +789,8 @@
   "kind": "theorem",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 153,
-  "endLine": 170,
+  "line": 179,
+  "endLine": 196,
   "statement": "lemma no_prime_factors_im_no_factors {c:Nat} -- c is a candidate prime\n  (h2lc: 2 ≤ c)                              -- c is at least 2\n  (hnpf: ∀ p < c, Nat.Prime p → ¬(p∣c))      -- c has no prime factors\n  : Nat.Prime c",
   "variables": [],
   "truncated": false,
@@ -711,8 +812,8 @@
   "kind": "theorem",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 173,
-  "endLine": 193,
+  "line": 199,
+  "endLine": 219,
   "statement": "theorem c_prime (α: Type) [PrimeSieveState α] [PrimeSieveDriver α] (g:α)\n  : Nat.Prime (C g)",
   "variables": [],
   "truncated": false,
@@ -735,7 +836,8 @@
    "instPrimeGenPrimeSieve",
    "nextState",
    "results_rakeSieve_never_empty",
-   "results_rakeSieve_step"
+   "results_rakeSieve_step",
+   "results_rakeSieve_step_keeps_rake"
   ],
   "depth": 1,
   "extracted": false
@@ -746,8 +848,8 @@
   "kind": "theorem",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 198,
-  "endLine": 203,
+  "line": 224,
+  "endLine": 229,
   "statement": "theorem hs_suffice (α : Type) [PrimeSieveState α] [PrimeSieveDriver α] (g:α)\n  :  (Nat.Prime (C g)) ∧ (C g > P g) ∧ (¬∃ q, Nat.Prime q ∧ P g < q ∧  q < C g)",
   "variables": [],
   "truncated": false,
@@ -773,8 +875,8 @@
   "kind": "def",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 205,
-  "endLine": 208,
+  "line": 231,
+  "endLine": 234,
   "statement": "def nextState {α : Type} [PrimeSieveState α] [PrimeSieveDriver α] (s: α) : α :=\n  let c' := c_prime α s\n  let ns := no_skipped_prime α s\n  PrimeSieveState.next s c' ns",
   "variables": [],
   "truncated": false,
@@ -788,8 +890,10 @@
   "proofDeps": [],
   "usedBy": [
    "PrimeSieve.next",
+   "RakeSieve.after",
    "instPrimeGenPrimeSieve",
-   "results_rakeSieve_step"
+   "results_rakeSieve_step",
+   "results_rakeSieve_step_keeps_rake"
   ],
   "depth": 1,
   "extracted": false
@@ -800,8 +904,8 @@
   "kind": "structure",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 211,
-  "endLine": 212,
+  "line": 237,
+  "endLine": 238,
   "statement": "structure PrimeSieve  where\n  state  : α",
   "variables": [
    "(α : Type)",
@@ -832,8 +936,8 @@
   "kind": "def",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 214,
-  "endLine": 215,
+  "line": 240,
+  "endLine": 241,
   "statement": "def PrimeSieve.next (x:PrimeSieve α) : PrimeSieve α :=\n  { state := nextState x.state }",
   "variables": [
    "(α : Type)",
@@ -861,8 +965,8 @@
   "kind": "instance",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 218,
-  "endLine": 242,
+  "line": 244,
+  "endLine": 268,
   "statement": "instance : PrimeGen (PrimeSieve α)",
   "variables": [
    "(α : Type)",
@@ -898,8 +1002,8 @@
   "kind": "def",
   "file": "PrimeSieve.lean",
   "module": "PrimeSieve",
-  "line": 245,
-  "endLine": 247,
+  "line": 271,
+  "endLine": 273,
   "statement": "def PrimeSieve.start {β : Type} [PrimeSieveState β] [PrimeSieveDriver β] (s : β) :\n    PrimeSieve β :=\n  { state := s }",
   "variables": [],
   "truncated": false,
@@ -1688,7 +1792,7 @@
    "Rake.sorted_min_term_zero",
    "Rake.term_iff"
   ],
-  "depth": 5,
+  "depth": 4,
   "extracted": false
  },
  {
@@ -1714,9 +1818,9 @@
    "ASeq.term"
   ],
   "usedBy": [
-   "RakeSieve.survivor"
+   "SiftedRake.survivor_of_mem"
   ],
-  "depth": 2,
+  "depth": 3,
   "extracted": false
  },
  {
@@ -1747,9 +1851,10 @@
    "Rake.rem_drop",
    "Rake.rem_keep",
    "Rake.rem_same",
-   "Rake.sort_term_iff_term"
+   "Rake.sort_term_iff_term",
+   "SiftedRake.mem_primesAfter"
   ],
-  "depth": 4,
+  "depth": 3,
   "extracted": false
  },
  {
@@ -1918,7 +2023,7 @@
   "usedBy": [
    "Rake.sorted_min_term_zero"
   ],
-  "depth": 5,
+  "depth": 6,
   "extracted": false
  },
  {
@@ -1944,7 +2049,7 @@
   "usedBy": [
    "Rake.sorted_min_term_zero"
   ],
-  "depth": 5,
+  "depth": 6,
   "extracted": false
  },
  {
@@ -1970,7 +2075,7 @@
   "usedBy": [
    "RakeMap.min_term_zero"
   ],
-  "depth": 4,
+  "depth": 5,
   "extracted": false
  },
  {
@@ -2456,8 +2561,8 @@
    "RakeMap.rm_ge2",
    "RakeMap.rm_nat",
    "RakeMap.term",
-   "RakeSieve",
-   "RakeSieve.init"
+   "RakeSieve.init",
+   "SiftedRake"
   ],
   "depth": 2,
   "extracted": false
@@ -2483,7 +2588,7 @@
   "proofDeps": [],
   "usedBy": [
    "RakeSieve.init",
-   "RakeSieve.next"
+   "SiftedRake.sift"
   ],
   "depth": 2,
   "extracted": false
@@ -2529,9 +2634,9 @@
    "Rake.sorted_min_term_zero"
   ],
   "usedBy": [
-   "RakeSieve.next"
+   "SiftedRake.head_le"
   ],
-  "depth": 3,
+  "depth": 4,
   "extracted": false
  },
  {
@@ -2635,20 +2740,20 @@
   ],
   "usedBy": [
    "RakeSieve.init",
-   "RakeSieve.next"
+   "SiftedRake.sift"
   ],
   "depth": 2,
   "extracted": false
  },
  {
-  "id": "RakeSieve",
-  "name": "RakeSieve",
+  "id": "SiftedRake",
+  "name": "SiftedRake",
   "kind": "structure",
   "file": "RakeSieve.lean",
   "module": "RakeSieve",
-  "line": 5,
-  "endLine": 15,
-  "statement": "structure RakeSieve where\n  prop : Nat -> Prop\n  rm: RakeMap prop\n  p : NPrime               -- the current prime\n  c : Nat                  -- the candidate for next prime\n  hprop : ∀ n:Nat, prop n ↔ n ∈ R p\n  hCinR : c ∈ R p\n  hRmin : ∀ r ∈ R p, c ≤ r\n  -- every prime factor of the rake's period is one of the primes sifted so far.\n  -- (the period is their product, p#.) This is what lets the rake prove it never runs empty.\n  hdfac : ∀ q, Nat.Prime q → q ∣ rm.rake.d → q ≤ p.val",
+  "line": 23,
+  "endLine": 30,
+  "statement": "structure SiftedRake where\n  prop : Nat → Prop\n  rm : RakeMap prop\n  sieved : NPrime          -- the last prime whose multiples were removed\n  hprop : ∀ n:Nat, prop n ↔ n ∈ R sieved\n  -- every prime factor of the rake's period is one of the primes sifted so far.\n  -- (the period is their product, p#.) This is what lets the rake prove it never runs empty.\n  hdfac : ∀ q, Nat.Prime q → q ∣ rm.rake.d → q ≤ sieved.val",
   "variables": [],
   "truncated": false,
   "mathlib": [
@@ -2663,15 +2768,486 @@
   ],
   "proofDeps": [],
   "usedBy": [
+   "RakeSieve",
+   "RakeSieve.init",
+   "RakeSieve.pop",
+   "RakeSieve.refill",
+   "RakeSieve.refill_p",
+   "SiftedRake.bound",
+   "SiftedRake.head",
+   "SiftedRake.head_le",
+   "SiftedRake.head_mem_R",
+   "SiftedRake.head_prime",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.prime_of_lt_bound",
+   "SiftedRake.primesAfter",
+   "SiftedRake.primesAfter_sorted",
+   "SiftedRake.sieved_lt_head",
+   "SiftedRake.sift",
+   "SiftedRake.sift_sieved",
+   "SiftedRake.survivor_of_mem",
+   "SiftedRake.term_iff_mem_R"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.term_iff_mem_R",
+  "name": "SiftedRake.term_iff_mem_R",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 35,
+  "endLine": 37,
+  "statement": "theorem term_iff_mem_R (s : SiftedRake) (n : Nat) :\n    (∃ m, s.rm.rake.term m = n) ↔ n ∈ R s.sieved",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "R"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "SiftedRake.head_le",
+   "SiftedRake.head_mem_R",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.survivor_of_mem"
+  ],
+  "depth": 3,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.head",
+  "name": "SiftedRake.head",
+  "kind": "def",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 40,
+  "endLine": 40,
+  "statement": "def head (s : SiftedRake) : Nat := s.rm.rake.term 0",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.refill",
+   "SiftedRake.bound",
+   "SiftedRake.head_le",
+   "SiftedRake.head_mem_R",
+   "SiftedRake.head_prime",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.sieved_lt_head",
+   "SiftedRake.sift",
+   "SiftedRake.sift_sieved"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.head_mem_R",
+  "name": "SiftedRake.head_mem_R",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 42,
+  "endLine": 43,
+  "statement": "theorem head_mem_R (s : SiftedRake) : s.head ∈ R s.sieved",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.head",
+   "R"
+  ],
+  "proofDeps": [
+   "SiftedRake.term_iff_mem_R"
+  ],
+  "usedBy": [
+   "RakeSieve.refill",
+   "SiftedRake.head_prime",
+   "SiftedRake.sieved_lt_head",
+   "SiftedRake.sift"
+  ],
+  "depth": 4,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.head_le",
+  "name": "SiftedRake.head_le",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 45,
+  "endLine": 48,
+  "statement": "theorem head_le (s : SiftedRake) : ∀ r ∈ R s.sieved, s.head ≤ r",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [],
+  "meaningDeps": [
+   "SiftedRake",
+   "R",
+   "SiftedRake.head"
+  ],
+  "proofDeps": [
+   "SiftedRake.term_iff_mem_R",
+   "RakeMap.min_term_zero"
+  ],
+  "usedBy": [
+   "RakeSieve.refill",
+   "SiftedRake.head_prime",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.sift"
+  ],
+  "depth": 3,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.sieved_lt_head",
+  "name": "SiftedRake.sieved_lt_head",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 50,
+  "endLine": 51,
+  "statement": "theorem sieved_lt_head (s : SiftedRake) : (s.sieved : Nat) < s.head",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.head"
+  ],
+  "proofDeps": [
+   "r_gt_p",
+   "SiftedRake.head_mem_R"
+  ],
+  "usedBy": [
+   "RakeSieve.refill",
+   "SiftedRake.sift"
+  ],
+  "depth": 4,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.head_prime",
+  "name": "SiftedRake.head_prime",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 54,
+  "endLine": 65,
+  "statement": "theorem head_prime (s : SiftedRake) : Nat.Prime s.head",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.head"
+  ],
+  "proofDeps": [
+   "SiftedRake.head_mem_R",
+   "SiftedRake.head_le",
+   "prime_mem_R"
+  ],
+  "usedBy": [
+   "SiftedRake.sift"
+  ],
+  "depth": 5,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.survivor_of_mem",
+  "name": "SiftedRake.survivor_of_mem",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 76,
+  "endLine": 86,
+  "statement": "theorem survivor_of_mem (s : SiftedRake) {j : Nat} (hj : Nat.Prime j) (hjR : j ∈ R s.sieved) :\n    ∃ n m, ¬ j ∣ n ∧ s.rm.term m = n",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "R"
+  ],
+  "proofDeps": [
+   "SiftedRake.term_iff_mem_R",
+   "r_gt_p",
+   "Rake.term_add_len"
+  ],
+  "usedBy": [
+   "RakeSieve.survivor",
+   "SiftedRake.sift"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.sift",
+  "name": "SiftedRake.sift",
+  "kind": "def",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 90,
+  "endLine": 112,
+  "statement": "def sift (s : SiftedRake) : SiftedRake",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat.le_of_dvd"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "MinPrimeGt",
+   "SiftedRake.head",
+   "SiftedRake.head_prime",
+   "SiftedRake.sieved_lt_head",
+   "SiftedRake.head_le",
+   "prime_mem_R",
+   "SiftedRake.survivor_of_mem",
+   "SiftedRake.head_mem_R",
+   "RakeMap.pred",
+   "r_next_prop",
+   "RakeMap.rem_d"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.refill"
+  ],
+  "depth": 4,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.sift_sieved",
+  "name": "SiftedRake.sift_sieved",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 114,
+  "endLine": 114,
+  "statement": "theorem sift_sieved (s : SiftedRake) : (s.sift.sieved : Nat) = s.head",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.head"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.refill"
+  ],
+  "depth": 4,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.bound",
+  "name": "SiftedRake.bound",
+  "kind": "def",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 119,
+  "endLine": 119,
+  "statement": "def bound (s : SiftedRake) : Nat := min ((s.sieved : Nat) ^ 2) (s.head + s.rm.rake.d)",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.head"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve",
+   "RakeSieve.mem_q_iff",
+   "RakeSieve.pop",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.prime_of_lt_bound",
+   "SiftedRake.primesAfter",
+   "results_rakeSieve_mem_queue_iff"
+  ],
+  "depth": 1,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.primesAfter",
+  "name": "SiftedRake.primesAfter",
+  "kind": "def",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 122,
+  "endLine": 123,
+  "statement": "def primesAfter (s : SiftedRake) (p : Nat) : List Nat :=\n  s.rm.rake.ks.filter fun k => p < k ∧ k < s.bound",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "List"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.bound"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.init",
+   "RakeSieve.refill",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.primesAfter_sorted"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.primesAfter_sorted",
+  "name": "SiftedRake.primesAfter_sorted",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 125,
+  "endLine": 127,
+  "statement": "theorem primesAfter_sorted (s : SiftedRake) (p : Nat) :\n    (s.primesAfter p).Pairwise (· < ·)",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.primesAfter"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.init",
+   "RakeSieve.refill"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.mem_primesAfter",
+  "name": "SiftedRake.mem_primesAfter",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 130,
+  "endLine": 144,
+  "statement": "theorem mem_primesAfter (s : SiftedRake) (p n : Nat) :\n    n ∈ s.primesAfter p ↔ n ∈ R s.sieved ∧ p < n ∧ n < s.bound",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "SiftedRake.primesAfter",
+   "R",
+   "SiftedRake.bound"
+  ],
+  "proofDeps": [
+   "SiftedRake.term_iff_mem_R",
+   "Rake.term_iff",
+   "SiftedRake.head_le",
+   "SiftedRake.head"
+  ],
+  "usedBy": [
+   "RakeSieve.init",
+   "RakeSieve.refill"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "SiftedRake.prime_of_lt_bound",
+  "name": "SiftedRake.prime_of_lt_bound",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 147,
+  "endLine": 149,
+  "statement": "theorem prime_of_lt_bound (s : SiftedRake) {n : Nat} (hR : n ∈ R s.sieved) (h : n < s.bound) :\n    Nat.Prime n",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "R",
+   "SiftedRake.bound"
+  ],
+  "proofDeps": [
+   "mem_R_lt_sq_prime"
+  ],
+  "usedBy": [
+   "RakeSieve.mem_q_iff",
+   "RakeSieve.pop"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "RakeSieve",
+  "name": "RakeSieve",
+  "kind": "structure",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 153,
+  "endLine": 162,
+  "statement": "structure RakeSieve extends SiftedRake where\n  p : NPrime               -- the current prime\n  c : Nat                  -- the candidate for next prime\n  q : List Nat             -- the queue: known primes after c\n  hsieved : (sieved : Nat) ≤ p\n  hCinR : c ∈ R p\n  hRmin : ∀ r ∈ R p, c ≤ r\n  -- the queue is in order, and has every number left in the rake between c and the bound.\n  hqsort : q.Pairwise (· < ·)\n  hq : ∀ n, n ∈ q ↔ n ∈ R sieved ∧ c < n ∧ n < toSiftedRake.bound",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "List"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "NPrime",
+   "R",
+   "SiftedRake.bound"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.after",
    "RakeSieve.init",
    "RakeSieve.instPrimeSieveDriverRakeSieve",
    "RakeSieve.instPrimeSieveStateRakeSieve",
+   "RakeSieve.mem_q_iff",
    "RakeSieve.next",
+   "RakeSieve.next_p",
+   "RakeSieve.next_rake_of_q_ne_nil",
+   "RakeSieve.pop",
+   "RakeSieve.refill",
    "RakeSieve.survivor",
    "results_exists_prime_gt_of_rakeSieve",
    "results_rakeSieve_emits_every_prime",
+   "results_rakeSieve_mem_queue_iff",
    "results_rakeSieve_never_empty",
-   "results_rakeSieve_step"
+   "results_rakeSieve_step",
+   "results_rakeSieve_step_keeps_rake"
   ],
   "depth": 1,
   "extracted": false
@@ -2682,8 +3258,8 @@
   "kind": "def",
   "file": "RakeSieve.lean",
   "module": "RakeSieve",
-  "line": 22,
-  "endLine": 62,
+  "line": 168,
+  "endLine": 211,
   "statement": "def init : RakeSieve",
   "variables": [],
   "truncated": false,
@@ -2699,15 +3275,21 @@
    "RakeMap.rm_ge2",
    "Rake.ge2",
    "Rake.term",
+   "NPrime",
+   "SiftedRake",
    "RakeMap.pred",
    "R",
    "MinPrimeGt.p'",
+   "RakeMap.rem_d",
+   "SiftedRake.primesAfter",
    "three_mem_R_two",
    "three_le_of_mem_R_two",
-   "RakeMap.rem_d"
+   "SiftedRake.primesAfter_sorted",
+   "SiftedRake.mem_primesAfter"
   ],
   "proofDeps": [],
   "usedBy": [
+   "RakeSieve.after",
    "main",
    "results_exists_prime_gt_of_rakeSieve",
    "results_rakeSieve_emits_every_prime"
@@ -2721,8 +3303,8 @@
   "kind": "theorem",
   "file": "RakeSieve.lean",
   "module": "RakeSieve",
-  "line": 72,
-  "endLine": 82,
+  "line": 215,
+  "endLine": 217,
   "statement": "theorem survivor (s : RakeSieve) (hC : Nat.Prime s.c) :\n    ∃ n m, ¬ s.c ∣ n ∧ s.rm.term m = n",
   "variables": [],
   "truncated": false,
@@ -2733,14 +3315,141 @@
    "RakeSieve"
   ],
   "proofDeps": [
-   "r_gt_p",
-   "Rake.term_add_len"
+   "SiftedRake.survivor_of_mem",
+   "R_anti"
   ],
   "usedBy": [
-   "RakeSieve.next",
    "results_rakeSieve_never_empty"
   ],
   "depth": 1,
+  "extracted": false
+ },
+ {
+  "id": "RakeSieve.mem_q_iff",
+  "name": "RakeSieve.mem_q_iff",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 220,
+  "endLine": 226,
+  "statement": "theorem mem_q_iff (s : RakeSieve) (n : Nat) :\n    n ∈ s.q ↔ Nat.Prime n ∧ s.c < n ∧ n < s.bound",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "RakeSieve",
+   "SiftedRake.bound"
+  ],
+  "proofDeps": [
+   "SiftedRake.prime_of_lt_bound",
+   "r_gt_p",
+   "prime_mem_R"
+  ],
+  "usedBy": [
+   "results_rakeSieve_mem_queue_iff"
+  ],
+  "depth": 1,
+  "extracted": false
+ },
+ {
+  "id": "RakeSieve.pop",
+  "name": "RakeSieve.pop",
+  "kind": "def",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 230,
+  "endLine": 259,
+  "statement": "def pop (s : SiftedRake) (p : NPrime) (hsp : (s.sieved : Nat) ≤ p) (c : Nat) (q : List Nat)\n    (hsort : (c :: q).Pairwise (· < ·))\n    (hmem : ∀ n, n ∈ c :: q ↔ n ∈ R s.sieved ∧ (p : Nat) < n ∧ n < s.bound) : RakeSieve",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "List"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "NPrime",
+   "R",
+   "SiftedRake.bound",
+   "RakeSieve",
+   "prime_mem_R",
+   "SiftedRake.prime_of_lt_bound",
+   "R_anti",
+   "r_gt_p"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.next",
+   "RakeSieve.refill"
+  ],
+  "depth": 3,
+  "extracted": false
+ },
+ {
+  "id": "RakeSieve.refill",
+  "name": "RakeSieve.refill",
+  "kind": "def",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 264,
+  "endLine": 282,
+  "statement": "def refill (s : SiftedRake) (p : NPrime) (hsp : (s.sieved : Nat) ≤ p) : RakeSieve",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "NPrime",
+   "RakeSieve",
+   "SiftedRake.primesAfter",
+   "RakeSieve.pop",
+   "SiftedRake.primesAfter_sorted",
+   "SiftedRake.mem_primesAfter",
+   "SiftedRake.head",
+   "SiftedRake.head_mem_R",
+   "SiftedRake.head_le",
+   "SiftedRake.sift",
+   "prime_mem_R",
+   "SiftedRake.sieved_lt_head",
+   "SiftedRake.sift_sieved"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.next",
+   "RakeSieve.refill_p"
+  ],
+  "depth": 3,
+  "extracted": false
+ },
+ {
+  "id": "RakeSieve.refill_p",
+  "name": "RakeSieve.refill_p",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 284,
+  "endLine": 289,
+  "statement": "theorem refill_p (s : SiftedRake) (p : NPrime) (hsp : (s.sieved : Nat) ≤ p) :\n    (refill s p hsp).p = p",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "SiftedRake",
+   "NPrime",
+   "RakeSieve.refill"
+  ],
+  "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.next_p"
+  ],
+  "depth": 3,
   "extracted": false
  },
  {
@@ -2749,35 +3458,85 @@
   "kind": "def",
   "file": "RakeSieve.lean",
   "module": "RakeSieve",
-  "line": 84,
-  "endLine": 136,
-  "statement": "def next (rs₀ : RakeSieve) (hC₀: Nat.Prime rs₀.c) (hNS: nosk' rs₀.p rs₀.c): RakeSieve",
+  "line": 293,
+  "endLine": 300,
+  "statement": "def next (s : RakeSieve) (hC : Nat.Prime s.c) (_hNS : nosk' s.p s.c) : RakeSieve",
   "variables": [],
   "truncated": false,
   "mathlib": [
    "Nat.Prime",
-   "Nat.Prime.pos",
-   "exists_apply_eq_apply",
-   "Nat.le_of_dvd"
+   "Nat"
   ],
   "meaningDeps": [
    "RakeSieve",
    "nosk'",
-   "R",
-   "PrimeGt",
    "r_gt_p",
-   "MinPrimeGt",
-   "RakeSieve.survivor",
-   "RakeMap.pred",
-   "r_next_prop",
-   "RakeMap.min_term_zero",
-   "RakeMap.rem_d"
+   "RakeSieve.pop",
+   "RakeSieve.refill"
   ],
   "proofDeps": [],
+  "usedBy": [
+   "RakeSieve.instPrimeSieveStateRakeSieve",
+   "RakeSieve.next_p",
+   "RakeSieve.next_rake_of_q_ne_nil"
+  ],
+  "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "RakeSieve.next_p",
+  "name": "RakeSieve.next_p",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 302,
+  "endLine": 307,
+  "statement": "theorem next_p (s : RakeSieve) (hC : Nat.Prime s.c) (hNS : nosk' s.p s.c) :\n    ((s.next hC hNS).p : Nat) = s.c",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat.Prime",
+   "Nat"
+  ],
+  "meaningDeps": [
+   "RakeSieve",
+   "nosk'"
+  ],
+  "proofDeps": [
+   "RakeSieve.next",
+   "RakeSieve.refill_p"
+  ],
   "usedBy": [
    "RakeSieve.instPrimeSieveStateRakeSieve"
   ],
   "depth": 2,
+  "extracted": false
+ },
+ {
+  "id": "RakeSieve.next_rake_of_q_ne_nil",
+  "name": "RakeSieve.next_rake_of_q_ne_nil",
+  "kind": "theorem",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 310,
+  "endLine": 315,
+  "statement": "theorem next_rake_of_q_ne_nil (s : RakeSieve) (hC : Nat.Prime s.c) (hNS : nosk' s.p s.c)\n    (hne : s.q ≠ []) : (s.next hC hNS).toSiftedRake = s.toSiftedRake",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "RakeSieve",
+   "nosk'"
+  ],
+  "proofDeps": [
+   "RakeSieve.next"
+  ],
+  "usedBy": [
+   "results_rakeSieve_step_keeps_rake"
+  ],
+  "depth": 1,
   "extracted": false
  },
  {
@@ -2786,8 +3545,8 @@
   "kind": "instance",
   "file": "RakeSieve.lean",
   "module": "RakeSieve",
-  "line": 138,
-  "endLine": 151,
+  "line": 317,
+  "endLine": 328,
   "statement": "instance : PrimeSieveState RakeSieve",
   "variables": [],
   "truncated": false,
@@ -2798,6 +3557,7 @@
   ],
   "proofDeps": [
    "RakeSieve.next",
+   "RakeSieve.next_p",
    "r_gt_p"
   ],
   "usedBy": [
@@ -2816,8 +3576,8 @@
   "kind": "instance",
   "file": "RakeSieve.lean",
   "module": "RakeSieve",
-  "line": 155,
-  "endLine": 157,
+  "line": 332,
+  "endLine": 334,
   "statement": "instance : PrimeSieveDriver RakeSieve",
   "variables": [],
   "truncated": false,
@@ -2836,6 +3596,30 @@
   "depth": 1,
   "extracted": false,
   "autoName": true
+ },
+ {
+  "id": "RakeSieve.after",
+  "name": "RakeSieve.after",
+  "kind": "def",
+  "file": "RakeSieve.lean",
+  "module": "RakeSieve",
+  "line": 346,
+  "endLine": 346,
+  "statement": "def after (n : Nat) : RakeSieve := nextState^[n] init",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat"
+  ],
+  "meaningDeps": [
+   "RakeSieve",
+   "nextState",
+   "RakeSieve.init"
+  ],
+  "proofDeps": [],
+  "usedBy": [],
+  "depth": null,
+  "extracted": false
  },
  {
   "id": "results_three_mem_R_two",
@@ -3019,6 +3803,82 @@
    "instPrimeGenPrimeSieve",
    "RakeSieve.instPrimeSieveStateRakeSieve",
    "RakeSieve.instPrimeSieveDriverRakeSieve"
+  ],
+  "usedBy": [],
+  "depth": 0,
+  "extracted": false
+ },
+ {
+  "id": "results_mem_R_lt_sq_prime",
+  "name": "results_mem_R_lt_sq_prime",
+  "kind": "theorem",
+  "file": "Results.lean",
+  "module": "Results",
+  "line": 52,
+  "endLine": 53,
+  "statement": "theorem results_mem_R_lt_sq_prime {P n : Nat} (hn : n ∈ R P) (hlt : n < P ^ 2) : Nat.Prime n",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "R"
+  ],
+  "proofDeps": [
+   "mem_R_lt_sq_prime"
+  ],
+  "usedBy": [],
+  "depth": 0,
+  "extracted": false
+ },
+ {
+  "id": "results_rakeSieve_mem_queue_iff",
+  "name": "results_rakeSieve_mem_queue_iff",
+  "kind": "theorem",
+  "file": "Results.lean",
+  "module": "Results",
+  "line": 57,
+  "endLine": 59,
+  "statement": "theorem results_rakeSieve_mem_queue_iff (s : RakeSieve) (n : Nat) :\n    n ∈ s.q ↔ Nat.Prime n ∧ s.c < n ∧ n < s.bound",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [
+   "Nat",
+   "Nat.Prime"
+  ],
+  "meaningDeps": [
+   "RakeSieve",
+   "SiftedRake.bound"
+  ],
+  "proofDeps": [
+   "RakeSieve.mem_q_iff"
+  ],
+  "usedBy": [],
+  "depth": 0,
+  "extracted": false
+ },
+ {
+  "id": "results_rakeSieve_step_keeps_rake",
+  "name": "results_rakeSieve_step_keeps_rake",
+  "kind": "theorem",
+  "file": "Results.lean",
+  "module": "Results",
+  "line": 62,
+  "endLine": 64,
+  "statement": "theorem results_rakeSieve_step_keeps_rake (s : RakeSieve) (h : s.q ≠ []) :\n    (nextState s).toSiftedRake = s.toSiftedRake",
+  "variables": [],
+  "truncated": false,
+  "mathlib": [],
+  "meaningDeps": [
+   "RakeSieve",
+   "nextState"
+  ],
+  "proofDeps": [
+   "RakeSieve.next_rake_of_q_ne_nil",
+   "c_prime",
+   "no_skipped_prime"
   ],
   "usedBy": [],
   "depth": 0,

@@ -21,7 +21,7 @@ quiz:
   - '`NPrime.mk 2`'
   - '`2 : NPrime` with no proof'
   answer: 0
-  explain: See `SimpleGen.start` (SimpleGen.lean line 39) and `RakeSieve.init` (RakeSieve.lean line 25).
+  explain: See `SimpleGen.start` (SimpleGen.lean line 39) and `RakeSieve.init` (RakeSieve.lean line 205).
 - q: What does `(P g).prop` give you, for a generator state g?
   type: choice
   choices:

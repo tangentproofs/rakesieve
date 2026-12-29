@@ -7,7 +7,7 @@ review: draft
 authors:
 - grok-bot
 caveats:
-- The site's scanner reads section `variable`s by hand for this declaration (PrimeSieve.lean line 210); it does
+- The site's scanner reads section `variable`s by hand for this declaration (PrimeSieve.lean line 236); it does
   not run Lean.
 quiz:
 - q: How many fields does `PrimeSieve α` have?
@@ -17,7 +17,7 @@ quiz:
   - two
   - four
   answer: 0
-  explain: PrimeSieve.lean line 212.
+  explain: PrimeSieve.lean line 238.
 - q: Why wrap the state instead of making α itself a `PrimeGen`?
   type: choice
   choices:
@@ -33,10 +33,10 @@ quiz:
   - '`PrimeGen`'
   - '`Ord`'
   answer: 0
-  explain: PrimeSieve.lean line 210.
+  explain: PrimeSieve.lean line 236.
 ---
 ## Plain English
 
-`PrimeSieve α` is a structure with one field, `state : α` (PrimeSieve.lean lines 211–212), for a type α that has [PrimeSieveState](#/node/PrimeSieveState) and [PrimeSieveDriver](#/node/PrimeSieveDriver) instances (the section `variable` line, PrimeSieve.lean line 210).
+`PrimeSieve α` is a structure with one field, `state : α` (PrimeSieve.lean lines 237–238), for a type α that has [PrimeSieveState](#/node/PrimeSieveState) and [PrimeSieveDriver](#/node/PrimeSieveDriver) instances (the section `variable` line, PrimeSieve.lean line 236).
 
 Its step is [PrimeSieve.next](#/node/PrimeSieve.next), which runs the sieve once with the proofs supplied automatically, and the [driver instance](#/node/instPrimeGenPrimeSieve) makes it a [PrimeGen](#/node/PrimeGen). The every-prime headline and the infinitude corollary use `PrimeSieve RakeSieve` with state `RakeSieve.init`.

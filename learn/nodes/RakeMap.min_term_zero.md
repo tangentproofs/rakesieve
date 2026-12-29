@@ -23,10 +23,10 @@ quiz:
 - q: Where is it used?
   type: choice
   choices:
-  - RakeSieve.next, for `hRmin`
+  - SiftedRake.head_le
   - SimpleGen
   answer: 0
-  explain: RakeSieve.lean line 125.
+  explain: RakeSieve.lean lines 45–48.
 ---
 ## Plain English
 

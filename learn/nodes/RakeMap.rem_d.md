@@ -28,7 +28,7 @@ quiz:
   - '`hdfac`'
   - '`hRmin`'
   answer: 0
-  explain: RakeSieve.lean line 129.
+  explain: RakeSieve.lean line 105.
 ---
 ## Plain English
 
@@ -36,4 +36,4 @@ quiz:
 
 [RakeMap.rem](#/node/RakeMap.rem) first splits each sequence into j sequences with step d · j ([Rake.partition](#/node/Rake.partition)), then drops some sequences and sorts. Dropping and sorting keep the step. The proof reads this off `Rake.rem_def` and the spec of `sort`.
 
-[RakeSieve.init](#/node/RakeSieve.init) uses it to show its period is 1 · 2 = 2. [RakeSieve.next](#/node/RakeSieve.next) uses it to show the new period is d · c, which keeps the invariant `hdfac` (every prime factor of the period is ≤ the current prime).
+[RakeSieve.init](#/node/RakeSieve.init) uses it to show its period is 1 · 2 = 2. [SiftedRake.sift](#/node/SiftedRake.sift) uses it to show the new period is d · j, which keeps the invariant `hdfac` (every prime factor of the period is ≤ the last prime removed).

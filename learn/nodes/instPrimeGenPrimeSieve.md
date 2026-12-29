@@ -13,7 +13,7 @@ caveats:
 - Completeness ('every prime appears') is stated separately, as `results_rakeSieve_emits_every_prime`.
 widgets:
 - type: walkthrough
-  title: How the instance is proved (PrimeSieve.lean, lines 218-242)
+  title: How the instance is proved (PrimeSieve.lean, lines 244-268)
   config:
     steps:
     - text: The generator's prime is the state's prime; a step runs the sieve once
@@ -52,7 +52,7 @@ quiz:
   - because the rake is sorted
   - because of `decide`
   answer: 0
-  explain: '`no_skipped_prime` (PrimeSieve.lean lines 133–151): a prime q > P has no prime factor ≤ P (its only
+  explain: '`no_skipped_prime` (PrimeSieve.lean lines 159–177): a prime q > P has no prime factor ≤ P (its only
     prime factor is q), so q ∈ R P, and `hRmin` says C ≤ q.'
 - q: Is 'the sieve started at 2 produces every prime' stated as a theorem?
   type: choice
@@ -69,13 +69,13 @@ quiz:
   - only SimpleGen
   answer: 1
   explain: 'It is stated for an arbitrary α under `variable (α : Type) [PrimeSieveState α] [PrimeSieveDriver α]`
-    (PrimeSieve.lean line 210).'
+    (PrimeSieve.lean line 236).'
 ---
 ## Plain English
 
 **R stands for *residue*.** R p is the set of numbers ≥ 2 that no prime ≤ p divides: what is left after crossing out the multiples of every prime up to p ([R](#/node/R)). For example, R 2 is the odd numbers from 3 up.
 
-**Instance (`instance : PrimeGen (PrimeSieve α)`, PrimeSieve.lean lines 218–242).** For any type α of sieve states that has a [PrimeSieveState](#/node/PrimeSieveState) and a [PrimeSieveDriver](#/node/PrimeSieveDriver) instance, the wrapper [PrimeSieve](#/node/PrimeSieve) α is a [PrimeGen](#/node/PrimeGen): a prime generator. Concretely:
+**Instance (`instance : PrimeGen (PrimeSieve α)`, PrimeSieve.lean lines 244–268).** For any type α of sieve states that has a [PrimeSieveState](#/node/PrimeSieveState) and a [PrimeSieveDriver](#/node/PrimeSieveDriver) instance, the wrapper [PrimeSieve](#/node/PrimeSieve) α is a [PrimeGen](#/node/PrimeGen): a prime generator. Concretely:
 
 - its current prime is the state's prime P;
 - one step runs the sieve once ([PrimeSieve.next](#/node/PrimeSieve.next));

@@ -29,7 +29,7 @@ quiz:
   - 'Yes'
   - No, that is `PrimeSieveDriver`'s `hRmin`
   answer: 1
-  explain: '`PrimeSieveDriver` adds `hCinR` and `hRmin` (PrimeSieve.lean lines 124–126).'
+  explain: '`PrimeSieveDriver` adds `hCinR` and `hRmin` (PrimeSieve.lean lines 150–152).'
 ---
 ## Plain English
 

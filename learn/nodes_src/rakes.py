@@ -111,7 +111,7 @@ term (m + len) = term m + d.
 """,
  [q("For the rake {d = 6, ks = [1, 5]}, term 0 = 1. What is term 2?", ["7", "2", "6"], 0, "len = 2, so term (0 + 2) = term 0 + 6 = 7."),
   q("Why does adding len keep the same sequence?", ["(m + len) mod len = m mod len", "because the rake is sorted"], 0, "`Nat.add_mod_right` (Rake.lean line 51)."),
-  q("Where is it used?", ["in RakeSieve.survivor, to find the term c + d", "in Rake.sort"], 0, "`rw [Rake.term_add_len, hm₀]` (RakeSieve.lean line 82).")])
+  q("Where is it used?", ["in RakeSieve.survivor, to find the term c + d", "in Rake.sort"], 0, "`rw [Rake.term_add_len, hm₀]` (RakeSieve.lean line 86).")])
 
 node("Rake.term_iff", "Which numbers a rake produces",
  "Most of the proof is index arithmetic with mod and div, to show the round-robin order hits every k + x·d exactly where expected.",
@@ -131,11 +131,11 @@ node("Rake.sorted_min_term_zero", "In a sorted rake, the first term is the small
 
 **Theorem (`Rake.sorted_min_term_zero`, Rake.lean lines 192–203).** If the rake is sorted, r.term 0 ≤ r.term n for every n.
 
-term 0 is the first constant plus 0; any other term is some constant (≥ the first, by sortedness) plus a multiple of d. [RakeMap.min_term_zero](#/node/RakeMap.min_term_zero) restates it for rake maps, and [RakeSieve.next](#/node/RakeSieve.next) uses it to prove the new candidate is the least survivor.
+term 0 is the first constant plus 0; any other term is some constant (≥ the first, by sortedness) plus a multiple of d. [RakeMap.min_term_zero](#/node/RakeMap.min_term_zero) restates it for rake maps, and [SiftedRake](#/node/SiftedRake) uses it to prove that the rake's first term is the least survivor.
 """,
  [q("Why is the first constant the smallest constant?", ["the list is strictly increasing", "it is 2"], 0, "That is the field `hsort`."),
   q("Does the theorem need d > 0?", ["No", "Yes"], 0, "Adding d·x ≥ 0 never decreases."),
-  q("Where is it used in the sieve?", ["to show the candidate is ≤ every survivor", "to show it is prime"], 0, "RakeSieve.lean line 125.")])
+  q("Where is it used in the sieve?", ["to show the rake's first term is ≤ every survivor", "to sort the rake"], 0, "In `SiftedRake.head_le` (RakeSieve.lean lines 45–48).")])
 
 node("Rake.partition", "Rake.partition: split each sequence into j sequences",
  "The rake grows j-fold but produces exactly the same numbers; it only changes how they are grouped, so that divisibility by j can be read off the constants.",
@@ -182,15 +182,15 @@ A comment notes that a smarter version would use gcd(d, j), but in the sieve j i
   q("Why do the theorems assume `HasNonMultiple`?", ["to rule out the `zer` case", "for speed"], 0, "`rem_def` (Rake.lean lines 377–416) shows the zer case cannot happen under that assumption.")])
 
 node("Rake.HasNonMultiple", "HasNonMultiple: some term is not a multiple of j",
- "This innocent hypothesis is where Euclid's idea enters the sieve. The RakeSieve proves it at every step with its own survivor, c + d, instead of importing infinitude of primes.",
+ "This innocent hypothesis is where Euclid's idea enters the sieve. The RakeSieve proves it for each prime j it removes, with its own survivor, j + d, instead of importing infinitude of primes.",
  r"""
 ## Plain English
 
-`HasNonMultiple r j := ∃ n, ¬ j ∣ n ∧ ∃ m, r.term m = n` (Rake.lean line 371): the rake r has a term not divisible by j. [Rake.rem](#/node/Rake.rem)'s theorems need it; [RakeMap.rem](#/node/RakeMap.rem) asks for it as an argument; [RakeSieve.next](#/node/RakeSieve.next) proves it with [RakeSieve.survivor](#/node/RakeSieve.survivor): the term c + d is not a multiple of c.
+`HasNonMultiple r j := ∃ n, ¬ j ∣ n ∧ ∃ m, r.term m = n` (Rake.lean line 371): the rake r has a term not divisible by j. [Rake.rem](#/node/Rake.rem)'s theorems need it; [RakeMap.rem](#/node/RakeMap.rem) asks for it as an argument; [SiftedRake.sift](#/node/SiftedRake.sift) proves it with the term j + d, which is not a multiple of j ([RakeSieve.survivor](#/node/RakeSieve.survivor)).
 """,
  [q("Does {d = 2, ks = [4]} have a non-multiple of 2?", ["No", "Yes"], 0, "4 + 2n is always even."),
   q("Does {d = 2, ks = [3]} have a non-multiple of 3?", ["Yes, e.g. 5", "No"], 0, "5 = 3 + 2·1."),
-  q("How does the RakeSieve prove it?", ["with its own term c + d, one period past c", "with a prime above c from Mathlib", "by `decide`"], 0, "`RakeSieve.survivor` (RakeSieve.lean lines 72–82).")])
+  q("How does the RakeSieve prove it?", ["with its own term c + d, one period past c", "with a prime above c from Mathlib", "by `decide`"], 0, "`RakeSieve.survivor` (RakeSieve.lean lines 215–217).")])
 
 node("Rake.rem_drop", "After rem, no multiple of j remains",
  "The proof is pure divisibility: a surviving constant k has j ∤ k, and j divides d·j·x, so j cannot divide k + d·j·x.",
@@ -251,7 +251,7 @@ node("RakeMap.pred", "RakeMap.pred: the property a rake map describes",
 """,
  [q("What does `rm.pred` return for `rm : RakeMap p`?", ["p", "the rake"], 0, "Definition."),
   q("Does it inspect the rake?", ["No", "Yes"], 0, "The argument is unused (`_`)."),
-  q("Where is it used?", ["RakeSieve.init and next set `prop := rm.pred`", "nowhere"], 0, "RakeSieve.lean lines 26 and 97.")])
+  q("Where is it used?", ["RakeSieve.init and SiftedRake.sift set `prop` to it", "nowhere"], 0, "`prop := rm'.pred` (RakeSieve.lean line 100).")])
 
 node("RakeMap.rm_ge2", "rm_ge2: the rake 2 + n describes the numbers ≥ 2",
  "The first certified fact in the sieve's chain: the single sequence 2 + n lists exactly the numbers from 2 up.",
@@ -262,7 +262,7 @@ node("RakeMap.rm_ge2", "rm_ge2: the rake 2 + n describes the numbers ≥ 2",
 """,
  [q("Which m gives term m = n for n ≥ 2?", ["n − 2", "n", "n/2"], 0, "`use n-2` (RakeMap.lean line 32)."),
   q("What is its predicate?", ["2 ≤ n", "n prime"], 0, "It is part of the type `RakeMap (λ n => 2 ≤ n)`."),
-  q("What comes next in the sieve?", ["removing multiples of 2", "removing multiples of 3"], 0, "`rm_ge2 |>.rem 2` (RakeSieve.lean line 23).")])
+  q("What comes next in the sieve?", ["removing multiples of 2", "removing multiples of 3"], 0, "`rm_ge2 |>.rem 2` (RakeSieve.lean line 169).")])
 
 node("RakeMap.rem", "RakeMap.rem: remove multiples of j, keeping the certificate",
  "It cannot be called without proof that something will survive. The RakeSieve supplies that proof at every step from the rake itself.",
@@ -286,11 +286,11 @@ node("RakeMap.rem_d", "RakeMap.rem_d: removing multiples of j multiplies the per
 
 [RakeMap.rem](#/node/RakeMap.rem) first splits each sequence into j sequences with step d · j ([Rake.partition](#/node/Rake.partition)), then drops some sequences and sorts. Dropping and sorting keep the step. The proof reads this off `Rake.rem_def` and the spec of `sort`.
 
-[RakeSieve.init](#/node/RakeSieve.init) uses it to show its period is 1 · 2 = 2. [RakeSieve.next](#/node/RakeSieve.next) uses it to show the new period is d · c, which keeps the invariant `hdfac` (every prime factor of the period is ≤ the current prime).
+[RakeSieve.init](#/node/RakeSieve.init) uses it to show its period is 1 · 2 = 2. [SiftedRake.sift](#/node/SiftedRake.sift) uses it to show the new period is d · j, which keeps the invariant `hdfac` (every prime factor of the period is ≤ the last prime removed).
 """,
  [q("Start with d = 2 and remove the multiples of 3. What is the new period?", ["6", "3", "2"], 0, "2 · 3 = 6, as in 5 + 6n and 7 + 6n."),
   q("Why does sorting not change the period?", ["sort only reorders and dedups the constants", "it does change it"], 0, "`(rm.rake.rem hj).sort.prop.1` (RakeMap.lean line 78)."),
-  q("Which RakeSieve invariant does it keep alive?", ["`hdfac`", "`hRmin`"], 0, "RakeSieve.lean line 129.")])
+  q("Which RakeSieve invariant does it keep alive?", ["`hdfac`", "`hRmin`"], 0, "RakeSieve.lean line 105.")])
 
 node("RakeMap.min_term_zero", "A rake map's first term is its smallest",
  "A one-line wrapper, but it is the step that turns 'sorted list' into 'this is the next prime'.",
@@ -301,7 +301,7 @@ node("RakeMap.min_term_zero", "A rake map's first term is its smallest",
 """,
  [q("Which proof does it reuse?", ["`Rake.sorted_min_term_zero`", "`c_prime`"], 0, "RakeMap.lean line 19."),
   q("Why is the rake map sorted?", ["`hord` is a field", "luck"], 0, "Every RakeMap carries it."),
-  q("Where is it used?", ["RakeSieve.next, for `hRmin`", "SimpleGen"], 0, "RakeSieve.lean line 125.")])
+  q("Where is it used?", ["SiftedRake.head_le", "SimpleGen"], 0, "RakeSieve.lean lines 45–48.")])
 
 node("main", "main: print the first five primes from the RakeSieve",
  "The verified sieve is also a runnable program; `#eval main` prints its first five primes when the file is compiled. That is a demo, not a proof.",
