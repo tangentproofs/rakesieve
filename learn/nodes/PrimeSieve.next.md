@@ -13,14 +13,14 @@ quiz:
   - only the wrapped state, by one sieve step
   - the type α
   answer: 0
-  explain: PrimeSieve.lean line 215.
+  explain: PrimeSieve.lean line 241.
 - q: Which `PrimeGen` field is it?
   type: choice
   choices:
   - '`P`'
   - '`next`'
   answer: 1
-  explain: PrimeSieve.lean line 220.
+  explain: PrimeSieve.lean line 246.
 - q: Does it need proofs from the caller?
   type: choice
   choices:
@@ -31,4 +31,4 @@ quiz:
 ---
 ## Plain English
 
-`PrimeSieve.next x = { state := nextState x.state }` (PrimeSieve.lean lines 214–215). It is the `next` of the [driver instance](#/node/instPrimeGenPrimeSieve). See [nextState](#/node/nextState).
+`PrimeSieve.next x = { state := nextState x.state }` (PrimeSieve.lean lines 240–241). It is the `next` of the [driver instance](#/node/instPrimeGenPrimeSieve). See [nextState](#/node/nextState).

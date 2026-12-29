@@ -22,7 +22,7 @@ quiz:
   - 'Yes'
   - No, `c_prime` derives it from `hCinR` and `hRmin`
   answer: 1
-  explain: PrimeSieve.lean lines 173–193.
+  explain: PrimeSieve.lean lines 199–219.
 - q: For the RakeSieve, where do `hCinR` and `hRmin` come from?
   type: choice
   choices:
@@ -30,14 +30,14 @@ quiz:
   - From Mathlib
   - From `decide`
   answer: 0
-  explain: The `RakeSieve` structure carries `hCinR` and `hRmin` (RakeSieve.lean lines 11–12); the driver instance
-    just reads them (lines 130–132).
+  explain: The `RakeSieve` structure carries `hCinR` and `hRmin` (RakeSieve.lean lines 158–159); the driver instance
+    just reads them (RakeSieve.lean lines 332–334).
 ---
 ## Plain English
 
 **R stands for *residue*.** R p is the set of numbers ≥ 2 that no prime ≤ p divides: what is left after crossing out the multiples of every prime up to p ([R](#/node/R)). For example, R 2 is the odd numbers from 3 up.
 
-A `PrimeSieveDriver` for a sieve state type α (PrimeSieve.lean lines 124–126) adds two facts to [PrimeSieveState](#/node/PrimeSieveState), for every state g:
+A `PrimeSieveDriver` for a sieve state type α (PrimeSieve.lean lines 150–152) adds two facts to [PrimeSieveState](#/node/PrimeSieveState), for every state g:
 
 - `hCinR`: the candidate C g is in [R](#/node/R) (P g), i.e. it survived sieving by every prime up to P g;
 - `hRmin`: C g ≤ n for every n in R (P g), i.e. it is the *least* survivor.

@@ -73,7 +73,7 @@ of the rake, say at index `m₀`; one period later, at `m₀ + len`, the rake pr
 Every prime factor of `d` is ≤ sieved < j (`hdfac`), so the prime `j` does not divide `d`, hence
 does not divide `j + d`. (This is Euclid's argument, with `j + p#` playing the part of
 `p# + 1`, but it is carried by the data structure: no infinitude theorem is imported.) -/
-theorem survivor (s : SiftedRake) {j : Nat} (hj : Nat.Prime j) (hjR : j ∈ R s.sieved) :
+theorem survivor_of_mem (s : SiftedRake) {j : Nat} (hj : Nat.Prime j) (hjR : j ∈ R s.sieved) :
     ∃ n m, ¬ j ∣ n ∧ s.rm.term m = n := by
   obtain ⟨m₀, hm₀⟩ := (s.term_iff_mem_R j).mpr hjR
   refine ⟨j + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩
@@ -95,8 +95,8 @@ def sift (s : SiftedRake) : SiftedRake :=
         intro q hq hq'
         have := s.head_le q (prime_mem_R hq'.1 hq'.2)
         omega }
-  -- to call `rem`, we have to prove that it won't remove everything (see `survivor`).
-  let rm' := s.rm.rem j.p s.head_prime.pos (s.survivor s.head_prime s.head_mem_R)
+  -- to call `rem`, we have to prove that it won't remove everything (see `survivor_of_mem`).
+  let rm' := s.rm.rem j.p s.head_prime.pos (s.survivor_of_mem s.head_prime s.head_mem_R)
   { prop := rm'.pred, rm := rm', sieved := ⟨j.p, s.head_prime⟩
     hprop := fun n => r_next_prop (m := j) (h₁ := rm'.pred) (s.hprop n) Iff.rfl
     hdfac := by
@@ -211,10 +211,10 @@ def init : RakeSieve :=
     hq := s.mem_primesAfter 3 }
 
 /-- Removing the multiples of the candidate `c` always leaves a term of the rake
-(see `SiftedRake.survivor`). -/
+(see `SiftedRake.survivor_of_mem`). -/
 theorem survivor (s : RakeSieve) (hC : Nat.Prime s.c) :
     ∃ n m, ¬ s.c ∣ n ∧ s.rm.term m = n :=
-  s.toSiftedRake.survivor hC (R_anti s.hsieved s.hCinR)
+  s.toSiftedRake.survivor_of_mem hC (R_anti s.hsieved s.hCinR)
 
 /-- The queue holds exactly the primes between the candidate and the bound. -/
 theorem mem_q_iff (s : RakeSieve) (n : Nat) :

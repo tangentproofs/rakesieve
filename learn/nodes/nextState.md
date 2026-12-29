@@ -13,7 +13,7 @@ quiz:
   - '`c_prime` and `no_skipped_prime`'
   - '`r_gt_p` and `r_next`'
   answer: 0
-  explain: PrimeSieve.lean lines 206–208.
+  explain: PrimeSieve.lean lines 232–234.
 - q: Does a caller of `nextState` need to prove anything?
   type: choice
   choices:
@@ -27,8 +27,8 @@ quiz:
   - '`RakeSieve.next`'
   - '`SimpleGen.next`'
   answer: 0
-  explain: The RakeSieve's `PrimeSieveState` instance sets `next := .next` (RakeSieve.lean line 141).
+  explain: The RakeSieve's `PrimeSieveState` instance sets `next := .next` (RakeSieve.lean line 320).
 ---
 ## Plain English
 
-`nextState s` (PrimeSieve.lean lines 205–208) is `PrimeSieveState.next s (c_prime …) (no_skipped_prime …)`: it runs the sieve's own step, passing in the two proofs that step demands, [c_prime](#/node/c_prime) and [no_skipped_prime](#/node/no_skipped_prime). [PrimeSieve.next](#/node/PrimeSieve.next) applies it to the wrapped state.
+`nextState s` (PrimeSieve.lean lines 231–234) is `PrimeSieveState.next s (c_prime …) (no_skipped_prime …)`: it runs the sieve's own step, passing in the two proofs that step demands, [c_prime](#/node/c_prime) and [no_skipped_prime](#/node/no_skipped_prime). [PrimeSieve.next](#/node/PrimeSieve.next) applies it to the wrapped state.

@@ -8,42 +8,42 @@ review: draft
 authors:
 - grok-bot
 caveats:
-- 'Euclid''s argument, carried by the data structure: c + d (d = p#) plays the part of p# + 1. This removes the
-  circularity, not Euclid''s idea.'
+- 'Euclid''s argument, carried by the data structure: c + d (d = the product of the primes removed) plays the part
+  of p# + 1. This removes the circularity, not Euclid''s idea.'
 - 'This site did not build the Lean. The claim that no infinitude theorem is used rests on NoEuclidCheck.lean as
-  run for PR #5 (see the Trust page).'
+  run for PR #4 (see the Trust page).'
 widgets:
 - type: walkthrough
-  title: How RakeSieve.survivor proves it (RakeSieve.lean, lines 72-82)
+  title: How survivor_of_mem proves it, for any prime j in the rake (RakeSieve.lean lines 76–86)
   config:
     steps:
-    - text: c is in R p, so it is a term of the rake, at some index m₀
-      lean: obtain ⟨m₀, hm₀⟩ := (s.rm.hbij s.c).mp ((s.hprop s.c).mpr s.hCinR)
-      link: RakeMap
-    - text: Offer c + d as the survivor, at index m₀ + len (one period on)
-      lean: refine ⟨s.c + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩
-    - text: If c divided c + d, it would divide d
-      lean: 'have hcd : s.c ∣ s.rm.rake.d := (Nat.dvd_add_iff_right (dvd_refl s.c)).mpr hdvd'
-    - text: Then c ≤ p, by the invariant hdfac (every prime factor of d is ≤ p)
-      lean: 'have hle : s.c ≤ s.p.val := s.hdfac s.c hC hcd'
-      link: RakeSieve
-    - text: But c > p, because c is in R p
-      lean: 'have hgt : s.c > s.p.val := r_gt_p s.p.val s.c s.hCinR'
+    - text: j is in R sieved, so it is a term of the rake, at some index m₀
+      lean: obtain ⟨m₀, hm₀⟩ := (s.term_iff_mem_R j).mpr hjR
+      link: SiftedRake
+    - text: Offer j + d as the survivor, at index m₀ + len (one period on)
+      lean: refine ⟨j + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩
+    - text: If j divided j + d, it would divide d
+      lean: 'have hjd : j ∣ s.rm.rake.d := (Nat.dvd_add_iff_right (dvd_refl j)).mpr hdvd'
+    - text: Then j ≤ sieved, by the invariant hdfac (every prime factor of d is ≤ sieved)
+      lean: 'have hle : j ≤ s.sieved.val := s.hdfac j hj hjd'
+      link: SiftedRake
+    - text: But j > sieved, because j is in R sieved
+      lean: 'have hgt : j > s.sieved.val := r_gt_p s.sieved.val j hjR'
       link: r_gt_p
-    - text: 'And c + d really is a term: one period past term m₀'
+    - text: 'And j + d really is a term: one period past term m₀'
       lean: rw [Rake.term_add_len, hm₀]
       link: Rake.term_add_len
 quiz:
-- q: What does the sieve step need this theorem for?
+- q: What does the sieve need this fact for?
   type: choice
   choices:
-  - '`RakeMap.rem` needs proof that removing c''s multiples leaves something'
+  - '`RakeMap.rem` needs proof that removing a prime''s multiples leaves something'
   - to prove c is prime
   - to sort the rake
   - nothing, it is decorative
   answer: 0
-  explain: 'RakeMap.rem''s argument `hnmr: ∃n m, ¬j∣n ∧ rm.term m = n` (RakeMap.lean line 48). RakeSieve.next supplies
-    it as `rs₀.survivor hC₀` (RakeSieve.lean line 98).'
+  explain: 'RakeMap.rem''s argument `hnmr: ∃n m, ¬j∣n ∧ rm.term m = n` (RakeMap.lean line 48). SiftedRake.sift supplies
+    it with `survivor_of_mem` (RakeSieve.lean line 99).'
 - q: Which number is the witness that survives?
   type: choice
   choices:
@@ -52,15 +52,16 @@ quiz:
   - c + 1
   - '2'
   answer: 1
-  explain: '`refine ⟨s.c + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩` (RakeSieve.lean line 75).'
+  explain: '`refine ⟨j + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩` (RakeSieve.lean line 79), with j = c.'
 - q: Why can't c divide c + d?
   type: choice
   choices:
-  - it would then divide d, but every prime factor of d is ≤ p < c
+  - it would then divide d, but every prime factor of d is ≤ sieved < c
   - because c + d is prime
   - because d is odd
   answer: 0
-  explain: If c ∣ c + d then c ∣ d; `hdfac` gives c ≤ p, and `r_gt_p` gives c > p (RakeSieve.lean lines 77–80).
+  explain: If c ∣ c + d then c ∣ d; `hdfac` gives c ≤ sieved, and `r_gt_p` gives c > sieved (RakeSieve.lean lines
+    81–84).
 - q: Is this a new mathematical proof that there are infinitely many primes?
   type: choice
   choices:
@@ -76,14 +77,14 @@ quiz:
 
 **Theorem (`results_rakeSieve_never_empty`, Results.lean lines 20–22).** For every [RakeSieve](#/node/RakeSieve) state s there are numbers n and m with s.c ∤ n and `s.rm.term m = n`. In words: some term of the state's rake is not a multiple of its candidate c.
 
-**Why the sieve needs this.** A sieve step removes the multiples of c with [RakeMap.rem](#/node/RakeMap.rem), and `rem` will not run without a proof that something survives ([HasNonMultiple](#/node/Rake.HasNonMultiple)). This theorem is that proof, for every state. Until PR #5 the step got it by asking Mathlib for a prime above c (`Nat.exists_infinite_primes`). That made the infinitude corollary circular, since it used infinitude of primes to prove infinitude of primes.
+**Why the sieve needs this.** The sieve removes the multiples of a prime with [RakeMap.rem](#/node/RakeMap.rem), and `rem` will not run without a proof that something survives ([HasNonMultiple](#/node/Rake.HasNonMultiple)). The proof works for any prime still in the rake: this theorem states it for the candidate c, and [sift](#/node/SiftedRake.sift) uses it for the rake's first term. Until PR #5 the sieve got it by asking Mathlib for a prime above c (`Nat.exists_infinite_primes`). That made the infinitude corollary circular, since it used infinitude of primes to prove infinitude of primes.
 
 **The witness is c + d.** The proof is [RakeSieve.survivor](#/node/RakeSieve.survivor):
 
-1. c is a term of the rake, say term m₀, because c ∈ R p (`hCinR`) and the rake lists exactly R p (`hprop`, `hbij`).
+1. c is a term of the rake, say term m₀. The rake lists exactly R sieved (`hprop`, `hbij`), where `sieved` is the last prime removed from it. c is in R p (`hCinR`), and sieved ≤ p, so c is in R sieved too.
 2. One full turn of the rake later, term (m₀ + len) = c + d, where len is the number of sequences and d is their common step ([Rake.term_add_len](#/node/Rake.term_add_len)).
-3. Every prime factor of d is ≤ p. This is the invariant `hdfac`, which every [RakeSieve](#/node/RakeSieve) state carries. c is a prime bigger than p ([r_gt_p](#/node/r_gt_p)), so c ∤ d, and therefore c ∤ c + d.
+3. Every prime factor of d is ≤ sieved. This is the invariant `hdfac`, which every [SiftedRake](#/node/SiftedRake) carries. c is a prime bigger than sieved ([r_gt_p](#/node/r_gt_p)), so c ∤ d, and therefore c ∤ c + d.
 
-**This is still Euclid's idea.** In Euclid's proof, p# + 1 (one more than the product of the primes up to p) has no prime factor ≤ p. Here the period d plays the part of p#, and c + d is the survivor. What changed is where the argument lives. It is carried by the data structure, as an invariant that every step maintains, instead of being imported as a theorem. So infinitude of primes is now a consequence of the algorithm, not an input to it.
+**This is still Euclid's idea.** In Euclid's proof, p# + 1 (one more than the product of the primes up to p) has no prime factor ≤ p. Here the period d, the product of the primes removed so far, plays the part of p#, and c + d is the survivor. What changed is where the argument lives. It is carried by the data structure, as an invariant that every removal maintains, instead of being imported as a theorem. So infinitude of primes is now a consequence of the algorithm, not an input to it.
 
-Lean states only that the prime factors of d are all ≤ p (`hdfac`). In fact d is exactly p# = 2·3·5·…·p: the start rake has period 2, and each step multiplies the period by the new prime ([RakeMap.rem_d](#/node/RakeMap.rem_d)). That equality is not stated as a theorem, and the proof does not need it.
+Lean states only that the prime factors of d are all ≤ p (`hdfac`). In fact d is exactly the product of the primes removed so far: the start rake has period 2, and each removal multiplies the period by the prime removed ([RakeMap.rem_d](#/node/RakeMap.rem_d)). That equality is not stated as a theorem, and the proof does not need it.

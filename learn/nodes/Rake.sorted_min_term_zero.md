@@ -24,13 +24,13 @@ quiz:
 - q: Where is it used in the sieve?
   type: choice
   choices:
-  - to show the candidate is ≤ every survivor
-  - to show it is prime
+  - to show the rake's first term is ≤ every survivor
+  - to sort the rake
   answer: 0
-  explain: RakeSieve.lean line 125.
+  explain: In `SiftedRake.head_le` (RakeSieve.lean lines 45–48).
 ---
 ## Plain English
 
 **Theorem (`Rake.sorted_min_term_zero`, Rake.lean lines 192–203).** If the rake is sorted, r.term 0 ≤ r.term n for every n.
 
-term 0 is the first constant plus 0; any other term is some constant (≥ the first, by sortedness) plus a multiple of d. [RakeMap.min_term_zero](#/node/RakeMap.min_term_zero) restates it for rake maps, and [RakeSieve.next](#/node/RakeSieve.next) uses it to prove the new candidate is the least survivor.
+term 0 is the first constant plus 0; any other term is some constant (≥ the first, by sortedness) plus a multiple of d. [RakeMap.min_term_zero](#/node/RakeMap.min_term_zero) restates it for rake maps, and [SiftedRake](#/node/SiftedRake) uses it to prove that the rake's first term is the least survivor.

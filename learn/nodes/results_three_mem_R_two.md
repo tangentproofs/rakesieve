@@ -43,7 +43,7 @@ quiz:
   - Nowhere
   - In Main.lean only
   answer: 0
-  explain: 'RakeSieve.lean line 53: `simpa [p] using three_mem_R_two`.'
+  explain: 'RakeSieve.lean line 208: `hCinR := three_mem_R_two`.'
 ---
 ## Plain English
 
@@ -53,4 +53,4 @@ quiz:
 
 [R](#/node/R) P is the set of numbers that survive a sieve once every prime up to P has crossed out its multiples. So R 2 is the odd numbers from 3 up, and this theorem says 3 is one of them.
 
-Why it matters: the RakeSieve starts with prime p = 2 and candidate c = 3 ([RakeSieve.init](#/node/RakeSieve.init)). Every sieve state must prove that its candidate lies in R p; for the start state that proof is this theorem (RakeSieve.lean line 53). It was moved out of `RakeSieve.init` into PrimeSieve.lean so that any sieve can reuse it (issue #3).
+Why it matters: the RakeSieve starts with prime p = 2 and candidate c = 3 ([RakeSieve.init](#/node/RakeSieve.init)). Every sieve state must prove that its candidate lies in R p; for the start state that proof is this theorem (RakeSieve.lean line 208). It was moved out of `RakeSieve.init` into PrimeSieve.lean so that any sieve can reuse it (issue #3).

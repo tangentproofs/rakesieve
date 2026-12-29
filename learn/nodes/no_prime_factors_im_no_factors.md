@@ -21,7 +21,7 @@ quiz:
   - Wilson's theorem
   - '`Nat.Prime.two_le`'
   answer: 0
-  explain: PrimeSieve.lean line 170.
+  explain: PrimeSieve.lean line 196.
 - q: Does 25 satisfy the hypothesis?
   type: choice
   choices:
@@ -32,7 +32,7 @@ quiz:
 ---
 ## Plain English
 
-**Lemma (`no_prime_factors_im_no_factors`, PrimeSieve.lean lines 153–170).** If c ≥ 2 and no prime p < c divides c, then c is prime.
+**Lemma (`no_prime_factors_im_no_factors`, PrimeSieve.lean lines 179–196).** If c ≥ 2 and no prime p < c divides c, then c is prime.
 
 Proof: a divisor m < c with m ≠ 1 would have a prime factor p, which divides c and is ≤ m < c, contradiction. So the only divisors below c are 1, which is Mathlib's `Nat.prime_def_lt`.
 

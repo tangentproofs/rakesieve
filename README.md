@@ -26,7 +26,7 @@ In this library:
 - `RakeMap` provides a mapping between a Rake and subsets of the natural numbers.
 - `PrimeGen` specifies what a prime-generating algorithm
 - `PrimeSieve` provides a formal proof of the generic logic of prime sieves like that of Eratosthenes.
-- `RakeSieve` provides a (laughably inefficient) prime sieve based on `RakeMap`.
+- `RakeSieve` provides a (still inefficient) prime sieve based on `RakeMap`, with a queue of known primes.
 
 The `RakeSieve` works by repeatedly replacing the initial rake `ge2 := { d:=1, ks=[2] }` (that is, the rake consisting of the single arithmetic sequence `2 + 1 * n`) by partitioning the current list of sequences based
 on the lowest constant term.
@@ -64,7 +64,7 @@ For example:
 7 + 6(4 + 5n) = 31 + 30n
 ```
 
-In general, for each new prime `P`, the number of sequences is multiplied by (`P-1`),
+In general, each time a prime `P` is removed, the number of sequences is multiplied by (`P-1`),
 which leads to worse-than-exponential growth at each step:
 
 ```
@@ -72,7 +72,13 @@ step: 0 1 2  3   4    5     6       7        8          9
 size: 1 2 8 48 480 5760 92160 1658880 36495360 1021870080
 ```
 
-Many of the constant terms generated at each step are prime (especially towards the beginning of the list). A variation of the `RakeSieve` algorithm could be constructed that performs its `partition` step lazily and produces all primes up to N with sub-linear time
-and space requirements.
+So `RakeSieve` partitions as rarely as it can. Once the multiples of every prime up to `P` are removed, every
+number left below `P^2` is prime. Those primes are already in the list of constant terms, so the sieve puts
+them in a queue and takes the next prime from there. It partitions again only when the queue is empty, and
+only until a new prime shows. In the example above, after the partition on 5, the queue has every prime from
+7 to 23. With only the primes up to 11 removed (480 sequences), the sieve gets to 109.
 
-At the moment, no such work is planned. If you want an actual prime-generating sieve in lean 4, see [esiv](https://github.com/ykonstant1/esiv). If you want a more theoretical sieve that counts the number of primes in set, see [selbergSieve](https://reservoir.lean-lang.org/@FLDutchmann/selbergSieve)
+Each partition still splits every sequence at once. For most sequences this could be put off for longer,
+which would save more memory. That is not done here.
+
+If you want an actual prime-generating sieve in lean 4, see [esiv](https://github.com/ykonstant1/esiv). If you want a more theoretical sieve that counts the number of primes in set, see [selbergSieve](https://reservoir.lean-lang.org/@FLDutchmann/selbergSieve)

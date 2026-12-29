@@ -213,7 +213,23 @@
    "exact hP' (next^[j] g₀) ⟨q, hq, by omega, hk⟩"
   ]
  },
- "PrimeSieve.lean:110-114": {
+ "PrimeSieve.lean:124-135": {
+  "text": [
+   "/- A prime sieve implementation can model `R p` by providing",
+   "a bijection between `R p` and its internal data structures.",
+   "",
+   "For RakeSieve, this is exposed to the type system by attaching",
+   "a predicate to the internal data structure.",
+   "",
+   "Whatever the sieve does to \"sift out\" multiples of the next",
+   "prime `p₁` is equivalent to the expression  `∧ ¬(p₁∣n)`.",
+   "",
+   "The following theorem allows us to construct a predicate for",
+   "membership in `R pₙ` by induction using predicates of this",
+   "form at each step. -/"
+  ]
+ },
+ "PrimeSieve.lean:136-140": {
   "text": [
    "theorem r_next_prop {p₀ n:Nat} {h₀ h₁: Nat → Prop} {m : MinPrimeGt p₀}",
    "(hh₀: h₀ n ↔ n ∈ R p₀) (hh₁: h₁ n ↔ h₀ n ∧ ¬(m.p ∣ n))",
@@ -224,7 +240,7 @@
   "decl": "r_next_prop",
   "whole": true
  },
- "PrimeSieve.lean:124-126": {
+ "PrimeSieve.lean:150-152": {
   "text": [
    "class PrimeSieveDriver (α : Type) [PrimeSieveState α] where",
    "hCinR  (g:α) : C g ∈ R (P g)            -- C is an element of R",
@@ -233,7 +249,7 @@
   "decl": "PrimeSieveDriver",
   "whole": true
  },
- "PrimeSieve.lean:129-131": {
+ "PrimeSieve.lean:155-157": {
   "text": [
    "theorem c_gt_p (α : Type) [PrimeSieveState α] [PrimeSieveDriver α] (g:α) : C g > P g := by",
    "have := hCinR g",
@@ -242,7 +258,7 @@
   "decl": "c_gt_p",
   "whole": true
  },
- "PrimeSieve.lean:133-151": {
+ "PrimeSieve.lean:159-177": {
   "text": [
    "theorem no_skipped_prime (α : Type) [PrimeSieveState α] [PrimeSieveDriver α] (g:α)",
    ": ¬ ∃ q:Nat, Nat.Prime q ∧ P g < q ∧ q < C g := by",
@@ -267,7 +283,14 @@
   "decl": "no_skipped_prime",
   "whole": true
  },
- "PrimeSieve.lean:153-170": {
+ "PrimeSieve.lean:16-16": {
+  "text": [
+   "def R(P:Nat) : Set Nat := { n | n≥2 ∧ ∀q≤P, Nat.Prime q → ¬q∣n }"
+  ],
+  "decl": "R",
+  "whole": true
+ },
+ "PrimeSieve.lean:179-196": {
   "text": [
    "lemma no_prime_factors_im_no_factors {c:Nat} -- c is a candidate prime",
    "(h2lc: 2 ≤ c)                              -- c is at least 2",
@@ -291,19 +314,27 @@
   "decl": "no_prime_factors_im_no_factors",
   "whole": true
  },
- "PrimeSieve.lean:16-16": {
+ "PrimeSieve.lean:19-27": {
   "text": [
-   "def R(P:Nat) : Set Nat := { n | n≥2 ∧ ∀q≤P, Nat.Prime q → ¬q∣n }"
+   "theorem three_mem_R_two : (3 : Nat) ∈ R 2 := by",
+   "unfold R",
+   "refine ⟨by decide, ?_⟩",
+   "intro q hqle hq'",
+   "have : q = 2 := by",
+   "have := Nat.Prime.two_le hq'",
+   "omega",
+   "subst this",
+   "decide"
   ],
-  "decl": "R",
+  "decl": "three_mem_R_two",
   "whole": true
  },
- "PrimeSieve.lean:170-170": {
+ "PrimeSieve.lean:196-196": {
   "text": [
    "exact Nat.prime_def_lt.mpr ⟨‹2 ≤ c› , this⟩"
   ]
  },
- "PrimeSieve.lean:173-193": {
+ "PrimeSieve.lean:199-219": {
   "text": [
    "theorem c_prime (α: Type) [PrimeSieveState α] [PrimeSieveDriver α] (g:α)",
    ": Nat.Prime (C g) := by",
@@ -330,7 +361,7 @@
   "decl": "c_prime",
   "whole": true
  },
- "PrimeSieve.lean:180-187": {
+ "PrimeSieve.lean:206-213": {
   "text": [
    "case pos => -- ¬p∣C because C∈R and that's how R is defined",
    "have hCinR := hCinR g",
@@ -342,7 +373,7 @@
    "absurd this; use q; aesop"
   ]
  },
- "PrimeSieve.lean:188-192": {
+ "PrimeSieve.lean:214-218": {
   "text": [
    "have h2c: 2 ≤ C g := by",
    "set p := P g",
@@ -351,22 +382,7 @@
    "omega"
   ]
  },
- "PrimeSieve.lean:19-27": {
-  "text": [
-   "theorem three_mem_R_two : (3 : Nat) ∈ R 2 := by",
-   "unfold R",
-   "refine ⟨by decide, ?_⟩",
-   "intro q hqle hq'",
-   "have : q = 2 := by",
-   "have := Nat.Prime.two_le hq'",
-   "omega",
-   "subst this",
-   "decide"
-  ],
-  "decl": "three_mem_R_two",
-  "whole": true
- },
- "PrimeSieve.lean:205-208": {
+ "PrimeSieve.lean:231-234": {
   "text": [
    "def nextState {α : Type} [PrimeSieveState α] [PrimeSieveDriver α] (s: α) : α :=",
    "let c' := c_prime α s",
@@ -376,19 +392,19 @@
   "decl": "nextState",
   "whole": true
  },
- "PrimeSieve.lean:206-208": {
+ "PrimeSieve.lean:232-234": {
   "text": [
    "let c' := c_prime α s",
    "let ns := no_skipped_prime α s",
    "PrimeSieveState.next s c' ns"
   ]
  },
- "PrimeSieve.lean:210-210": {
+ "PrimeSieve.lean:236-236": {
   "text": [
    "variable (α : Type) [PrimeSieveState α] [PrimeSieveDriver α]"
   ]
  },
- "PrimeSieve.lean:211-212": {
+ "PrimeSieve.lean:237-238": {
   "text": [
    "structure PrimeSieve  where",
    "state  : α"
@@ -396,12 +412,12 @@
   "decl": "PrimeSieve",
   "whole": true
  },
- "PrimeSieve.lean:212-212": {
+ "PrimeSieve.lean:238-238": {
   "text": [
    "state  : α"
   ]
  },
- "PrimeSieve.lean:214-215": {
+ "PrimeSieve.lean:240-241": {
   "text": [
    "def PrimeSieve.next (x:PrimeSieve α) : PrimeSieve α :=",
    "{ state := nextState x.state }"
@@ -409,12 +425,12 @@
   "decl": "PrimeSieve.next",
   "whole": true
  },
- "PrimeSieve.lean:215-215": {
+ "PrimeSieve.lean:241-241": {
   "text": [
    "{ state := nextState x.state }"
   ]
  },
- "PrimeSieve.lean:218-242": {
+ "PrimeSieve.lean:244-268": {
   "text": [
    "instance : PrimeGen (PrimeSieve α) where",
    "P s := PrimeSieveState.P s.state",
@@ -445,7 +461,7 @@
   "decl": "instPrimeGenPrimeSieve",
   "whole": true
  },
- "PrimeSieve.lean:220-220": {
+ "PrimeSieve.lean:246-246": {
   "text": [
    "next := PrimeSieve.next (α := α)"
   ]
@@ -506,6 +522,23 @@
   "decl": "nosk'",
   "whole": true
  },
+ "PrimeSieve.lean:59-69": {
+  "text": [
+   "theorem mem_R_lt_sq_prime {P n : Nat}",
+   "(hn : n ∈ R P) (hlt : n < P ^ 2) : Nat.Prime n := by",
+   "by_contra hnp",
+   "have hnpos : 0 < n := Nat.zero_lt_of_lt hn.left",
+   "have hne1 : n ≠ 1 := ne_of_gt (Nat.lt_of_succ_le hn.left)",
+   "have hsq : Nat.minFac n ^ 2 ≤ n := Nat.minFac_sq_le_self hnpos hnp",
+   "have hmf_lt : Nat.minFac n < P := by",
+   "have : Nat.minFac n ^ 2 < P ^ 2 := lt_of_le_of_lt hsq hlt",
+   "exact (Nat.pow_lt_pow_iff_left (by decide : (2 : Nat) ≠ 0)).mp this",
+   "have hmf_le : Nat.minFac n ≤ P := Nat.le_of_lt hmf_lt",
+   "exact hn.right (Nat.minFac n) hmf_le (Nat.minFac_prime hne1) (Nat.minFac_dvd n)"
+  ],
+  "decl": "mem_R_lt_sq_prime",
+  "whole": true
+ },
  "PrimeSieve.lean:6-11": {
   "text": [
    "class PrimeSieveState (α : Type) where",
@@ -518,7 +551,7 @@
   "decl": "PrimeSieveState",
   "whole": true
  },
- "PrimeSieve.lean:60-96": {
+ "PrimeSieve.lean:86-122": {
   "text": [
    "theorem r_next (p₀: Nat) (m: MinPrimeGt p₀) {n:Nat}",
    ": (n ∈ R p₀ ∧ ¬↑m.p ∣ n) ↔ (n ∈ R m.p) := by",
@@ -564,22 +597,6 @@
  "PrimeSieve.lean:9-9": {
   "text": [
    "next  (s:α) (hC: Nat.Prime (C s)) (hN: nosk' (P s) (C s)): α"
-  ]
- },
- "PrimeSieve.lean:98-109": {
-  "text": [
-   "/- A prime sieve implementation can model `R p` by providing",
-   "a bijection between `R p` and its internal data structures.",
-   "",
-   "For RakeSieve, this is exposed to the type system by attaching",
-   "a predicate to the internal data structure.",
-   "",
-   "Whatever the sieve does to \"sift out\" multiples of the next",
-   "prime `p₁` is equivalent to the expression  `∧ ¬(p₁∣n)`.",
-   "",
-   "The following theorem allows us to construct a predicate for",
-   "membership in `R pₙ` by induction using predicates of this",
-   "form at each step. -/"
   ]
  },
  "Rake.lean:11-11": {
@@ -1144,138 +1161,113 @@
    "hbij : ∀ n, pred n ↔ ∃ m, rake.term m = n"
   ]
  },
- "RakeSieve.lean:10-10": {
+ "RakeSieve.lean:100-100": {
   "text": [
-   "hprop : ∀ n:Nat, prop n ↔ n ∈ R p"
+   "{ prop := rm'.pred, rm := rm', sieved := ⟨j.p, s.head_prime⟩"
   ]
  },
  "RakeSieve.lean:101-101": {
   "text": [
-   "let rs := rs₀.rm.rem c'.p (Nat.Prime.pos hC₀) hsurv"
+   "hprop := fun n => r_next_prop (m := j) (h₁ := rm'.pred) (s.hprop n) Iff.rfl"
   ]
  },
- "RakeSieve.lean:101-108": {
+ "RakeSieve.lean:105-105": {
   "text": [
-   "let rs := rs₀.rm.rem c'.p (Nat.Prime.pos hC₀) hsurv",
-   "let c₁ := rs.rake.term 0",
-   "have hc₁: ∃ i, rs.rake.term i = c₁ := by",
-   "exact exists_apply_eq_apply (fun a => rs.rake.term a) 0",
-   "let h₁ := rs.pred",
-   "have hh₁ : ∀n, h₁ n ↔ h₀ n ∧ ¬(c'.p∣n) := by",
-   "intro n",
-   "rfl"
+   "have hd : rm'.rake.d = s.rm.rake.d * s.head := RakeMap.rem_d _ _ _ _"
   ]
  },
- "RakeSieve.lean:102-102": {
+ "RakeSieve.lean:114-114": {
   "text": [
-   "let c₁ := rs.rake.term 0"
+   "theorem sift_sieved (s : SiftedRake) : (s.sift.sieved : Nat) = s.head := rfl"
+  ],
+  "decl": "SiftedRake.sift_sieved",
+  "whole": true
+ },
+ "RakeSieve.lean:119-119": {
+  "text": [
+   "def bound (s : SiftedRake) : Nat := min ((s.sieved : Nat) ^ 2) (s.head + s.rm.rake.d)"
+  ],
+  "decl": "SiftedRake.bound",
+  "whole": true
+ },
+ "RakeSieve.lean:122-123": {
+  "text": [
+   "def primesAfter (s : SiftedRake) (p : Nat) : List Nat :=",
+   "s.rm.rake.ks.filter fun k => p < k ∧ k < s.bound"
+  ],
+  "decl": "SiftedRake.primesAfter",
+  "whole": true
+ },
+ "RakeSieve.lean:130-144": {
+  "text": [
+   "theorem mem_primesAfter (s : SiftedRake) (p n : Nat) :",
+   "n ∈ s.primesAfter p ↔ n ∈ R s.sieved ∧ p < n ∧ n < s.bound := by",
+   "have hks : ∀ k ∈ s.rm.rake.ks, k ∈ R s.sieved := fun k hk =>",
+   "(s.term_iff_mem_R k).mp ((s.rm.rake.term_iff k).mpr ⟨k, hk, 0, by simp⟩)",
+   "simp only [primesAfter, List.mem_filter, decide_eq_true_eq]",
+   "refine ⟨fun ⟨hk, h⟩ => ⟨hks n hk, h⟩, fun ⟨hR, h⟩ => ⟨?_, h⟩⟩",
+   "obtain ⟨k, hk, x, hx⟩ := (s.rm.rake.term_iff n).mp ((s.term_iff_mem_R n).mpr hR)",
+   "rcases Nat.eq_zero_or_pos x with h0 | hpos",
+   "· have : k = n := by simpa [h0] using hx",
+   "exact this ▸ hk",
+   "· -- a term one or more periods past its constant is not below the bound.",
+   "have h₁ := s.head_le k (hks k hk)",
+   "have h₂ : s.rm.rake.d ≤ x * s.rm.rake.d := Nat.le_mul_of_pos_left _ hpos",
+   "have h₃ : n < s.head + s.rm.rake.d := lt_of_lt_of_le h.2 (Nat.min_le_right _ _)",
+   "omega"
+  ],
+  "decl": "SiftedRake.mem_primesAfter",
+  "whole": true
+ },
+ "RakeSieve.lean:147-149": {
+  "text": [
+   "theorem prime_of_lt_bound (s : SiftedRake) {n : Nat} (hR : n ∈ R s.sieved) (h : n < s.bound) :",
+   "Nat.Prime n :=",
+   "mem_R_lt_sq_prime hR (lt_of_lt_of_le h (Nat.min_le_left _ _))"
+  ],
+  "decl": "SiftedRake.prime_of_lt_bound",
+  "whole": true
+ },
+ "RakeSieve.lean:153-162": {
+  "text": [
+   "structure RakeSieve extends SiftedRake where",
+   "p : NPrime               -- the current prime",
+   "c : Nat                  -- the candidate for next prime",
+   "q : List Nat             -- the queue: known primes after c",
+   "hsieved : (sieved : Nat) ≤ p",
+   "hCinR : c ∈ R p",
+   "hRmin : ∀ r ∈ R p, c ≤ r",
+   "-- the queue is in order, and has every number left in the rake between c and the bound.",
+   "hqsort : q.Pairwise (· < ·)",
+   "hq : ∀ n, n ∈ q ↔ n ∈ R sieved ∧ c < n ∧ n < toSiftedRake.bound"
+  ],
+  "decl": "RakeSieve",
+  "whole": true
+ },
+ "RakeSieve.lean:157-157": {
+  "text": [
+   "hsieved : (sieved : Nat) ≤ p"
   ]
  },
- "RakeSieve.lean:11-12": {
+ "RakeSieve.lean:158-159": {
   "text": [
    "hCinR : c ∈ R p",
    "hRmin : ∀ r ∈ R p, c ≤ r"
   ]
  },
- "RakeSieve.lean:110-110": {
-  "text": [
-   "intro n; exact r_next_prop (hh₀ n) (hh₁ n)"
-  ]
- },
- "RakeSieve.lean:111-111": {
-  "text": [
-   "{ prop := rs.pred, rm := rs, p := ⟨c'.p, hC₀⟩, c := c₁,"
-  ]
- },
- "RakeSieve.lean:12-12": {
+ "RakeSieve.lean:159-159": {
   "text": [
    "hRmin : ∀ r ∈ R p, c ≤ r"
   ]
  },
- "RakeSieve.lean:125-125": {
-  "text": [
-   "exact rs.min_term_zero k"
-  ]
- },
- "RakeSieve.lean:126-136": {
-  "text": [
-   "hdfac := by",
-   "-- the new period is d * c: its prime factors are those of d (all ≤ p < c) and c itself.",
-   "intro q hq hqd",
-   "have hd : rs.rake.d = rs₀.rm.rake.d * rs₀.c := RakeMap.rem_d _ _ _ _",
-   "rw [hd] at hqd",
-   "show q ≤ rs₀.c",
-   "rcases (Nat.Prime.dvd_mul hq).mp hqd with h | h",
-   "· have h₁ := rs₀.hdfac q hq h",
-   "have h₂ : rs₀.c > rs₀.p.val := r_gt_p rs₀.p.val rs₀.c hCR₀",
-   "omega",
-   "· exact Nat.le_of_dvd hC₀.pos h }"
-  ]
- },
- "RakeSieve.lean:129-129": {
-  "text": [
-   "have hd : rs.rake.d = rs₀.rm.rake.d * rs₀.c := RakeMap.rem_d _ _ _ _"
-  ]
- },
- "RakeSieve.lean:138-151": {
-  "text": [
-   "instance : PrimeSieveState RakeSieve where",
-   "P x := x.p",
-   "C x := x.c",
-   "next := .next",
-   "hNext := by",
-   "intro s hC hNS s' hs'; simp_all; rw[←hs']",
-   "unfold next at hs'; simp at hs'",
-   "have hpc: s'.p = s.c := by simp_all",
-   "apply And.intro",
-   "· exact hpc",
-   "· show s'.c > s.c",
-   "have := s'.hCinR",
-   "have := r_gt_p",
-   "aesop"
-  ],
-  "decl": "RakeSieve.instPrimeSieveStateRakeSieve",
-  "whole": true
- },
- "RakeSieve.lean:140-140": {
-  "text": [
-   "C x := x.c"
-  ]
- },
- "RakeSieve.lean:141-141": {
-  "text": [
-   "next := .next"
-  ]
- },
- "RakeSieve.lean:148-151": {
-  "text": [
-   "· show s'.c > s.c",
-   "have := s'.hCinR",
-   "have := r_gt_p",
-   "aesop"
-  ]
- },
- "RakeSieve.lean:15-15": {
-  "text": [
-   "hdfac : ∀ q, Nat.Prime q → q ∣ rm.rake.d → q ≤ p.val"
-  ]
- },
- "RakeSieve.lean:155-157": {
-  "text": [
-   "instance : PrimeSieveDriver RakeSieve where",
-   "hCinR x := by dsimp[C]; dsimp[P]; exact x.hCinR",
-   "hRmin x := by dsimp[C]; dsimp[P]; exact x.hRmin"
-  ],
-  "decl": "RakeSieve.instPrimeSieveDriverRakeSieve",
-  "whole": true
- },
- "RakeSieve.lean:22-62": {
+ "RakeSieve.lean:168-211": {
   "text": [
    "def init : RakeSieve :=",
    "let rm : RakeMap (λn => n≥2 ∧ ¬2∣n) := rm_ge2 |>.rem 2 (by simp) (by",
    "use 3; use 1; simp[rm_ge2, Rake.ge2, Rake.term])",
-   "let p := ⟨2, Nat.prime_two⟩",
-   "{ prop := rm.pred, rm := rm, p := p, c := 3,",
+   "let p : NPrime := ⟨2, Nat.prime_two⟩",
+   "let s : SiftedRake := {",
+   "prop := rm.pred, rm := rm, sieved := p",
    "hprop := by",
    "have hrm : rm.pred = λn => n ≥ 2 ∧ ¬ 2∣n := by simp[RakeMap.pred]",
    "show ∀ n, rm.pred n ↔ n ∈ R p",
@@ -1300,231 +1292,356 @@
    "set p' := p.val",
    "specialize hn2' p';  simp[hp2] at hn2'",
    "exact hn2' Nat.prime_two",
-   "hCinR := by",
-   "-- generic base-case fact: 3 ∈ R 2",
-   "simpa [p] using three_mem_R_two",
-   "hRmin := by",
-   "-- generic base-case fact: 3 is least in R 2",
-   "simpa [p] using three_le_of_mem_R_two",
    "hdfac := by",
    "-- the period of the start rake is 1 * 2 = 2, whose only prime factor is 2.",
    "intro q _ hqd",
    "have hd : rm.rake.d = 2 := (RakeMap.rem_d _ _ _ _).trans rfl",
    "rw [hd] at hqd",
-   "exact Nat.le_of_dvd (by decide) hqd }"
+   "exact Nat.le_of_dvd (by decide) hqd }",
+   "{ s with",
+   "p := p, c := 3, q := s.primesAfter 3",
+   "hsieved := le_rfl",
+   "-- generic base-case facts: 3 ∈ R 2, and 3 is least in R 2",
+   "hCinR := three_mem_R_two",
+   "hRmin := three_le_of_mem_R_two",
+   "hqsort := s.primesAfter_sorted 3",
+   "hq := s.mem_primesAfter 3 }"
   ],
   "decl": "RakeSieve.init",
   "whole": true
  },
- "RakeSieve.lean:23-23": {
+ "RakeSieve.lean:169-169": {
   "text": [
    "let rm : RakeMap (λn => n≥2 ∧ ¬2∣n) := rm_ge2 |>.rem 2 (by simp) (by"
   ]
  },
- "RakeSieve.lean:24-24": {
+ "RakeSieve.lean:170-170": {
   "text": [
    "use 3; use 1; simp[rm_ge2, Rake.ge2, Rake.term])"
   ]
  },
- "RakeSieve.lean:25-25": {
+ "RakeSieve.lean:205-205": {
   "text": [
-   "let p := ⟨2, Nat.prime_two⟩"
+   "p := p, c := 3, q := s.primesAfter 3"
   ]
  },
- "RakeSieve.lean:26-26": {
+ "RakeSieve.lean:208-208": {
   "text": [
-   "{ prop := rm.pred, rm := rm, p := p, c := 3,"
+   "hCinR := three_mem_R_two"
   ]
  },
- "RakeSieve.lean:27-50": {
+ "RakeSieve.lean:208-209": {
   "text": [
-   "hprop := by",
-   "have hrm : rm.pred = λn => n ≥ 2 ∧ ¬ 2∣n := by simp[RakeMap.pred]",
-   "show ∀ n, rm.pred n ↔ n ∈ R p",
-   "have hbij := rm.hbij",
-   "unfold R; simp_all; intro n",
-   "apply Iff.intro",
-   "case mp =>",
-   "intro hn",
-   "apply And.intro",
-   "· rw[← hbij] at hn; exact hn.left",
-   "· intro q hq hq'",
-   "simp[←hbij] at hn",
-   "have hp2 : (p : Nat) = 2 := rfl",
-   "have hq2 : 2 ≤ q := Nat.Prime.two_le hq'",
-   "have : 2 = q := by omega",
-   "rw[this] at hn",
-   "omega",
-   "case mpr =>",
-   "simp; intro hn hn2; rw[←hbij]; simp_all",
-   "have hp2: p.val = 2 := by rfl",
-   "have hn2' := hn2",
-   "set p' := p.val",
-   "specialize hn2' p';  simp[hp2] at hn2'",
-   "exact hn2' Nat.prime_two"
+   "hCinR := three_mem_R_two",
+   "hRmin := three_le_of_mem_R_two"
   ]
  },
- "RakeSieve.lean:5-15": {
+ "RakeSieve.lean:209-209": {
   "text": [
-   "structure RakeSieve where",
-   "prop : Nat -> Prop",
-   "rm: RakeMap prop",
-   "p : NPrime               -- the current prime",
-   "c : Nat                  -- the candidate for next prime",
-   "hprop : ∀ n:Nat, prop n ↔ n ∈ R p",
-   "hCinR : c ∈ R p",
-   "hRmin : ∀ r ∈ R p, c ≤ r",
-   "-- every prime factor of the rake's period is one of the primes sifted so far.",
-   "-- (the period is their product, p#.) This is what lets the rake prove it never runs empty.",
-   "hdfac : ∀ q, Nat.Prime q → q ∣ rm.rake.d → q ≤ p.val"
-  ],
-  "decl": "RakeSieve",
-  "whole": true
- },
- "RakeSieve.lean:51-56": {
-  "text": [
-   "hCinR := by",
-   "-- generic base-case fact: 3 ∈ R 2",
-   "simpa [p] using three_mem_R_two",
-   "hRmin := by",
-   "-- generic base-case fact: 3 is least in R 2",
-   "simpa [p] using three_le_of_mem_R_two"
+   "hRmin := three_le_of_mem_R_two"
   ]
  },
- "RakeSieve.lean:53-53": {
-  "text": [
-   "simpa [p] using three_mem_R_two"
-  ]
- },
- "RakeSieve.lean:56-56": {
-  "text": [
-   "simpa [p] using three_le_of_mem_R_two"
-  ]
- },
- "RakeSieve.lean:57-62": {
-  "text": [
-   "hdfac := by",
-   "-- the period of the start rake is 1 * 2 = 2, whose only prime factor is 2.",
-   "intro q _ hqd",
-   "have hd : rm.rake.d = 2 := (RakeMap.rem_d _ _ _ _).trans rfl",
-   "rw [hd] at hqd",
-   "exact Nat.le_of_dvd (by decide) hqd }"
-  ]
- },
- "RakeSieve.lean:64-71": {
-  "text": [
-   "/--",
-   "The rake never runs empty: removing the multiples of the candidate `c` always leaves a term.",
-   "",
-   "The witness comes from the rake itself, not from Mathlib's infinitude of primes. `c` is a term",
-   "of the rake, say at index `m₀`; one period later, at `m₀ + len`, the rake produces `c + d`.",
-   "Every prime factor of `d` is ≤ p < c (`hdfac`), so the prime `c` does not divide `d`, hence",
-   "does not divide `c + d`. (This is Euclid's argument, with `c + p#` playing the part of",
-   "`p# + 1`, but it is carried by the data structure: no infinitude theorem is imported.) -/"
-  ]
- },
- "RakeSieve.lean:72-82": {
+ "RakeSieve.lean:215-217": {
   "text": [
    "theorem survivor (s : RakeSieve) (hC : Nat.Prime s.c) :",
-   "∃ n m, ¬ s.c ∣ n ∧ s.rm.term m = n := by",
-   "obtain ⟨m₀, hm₀⟩ := (s.rm.hbij s.c).mp ((s.hprop s.c).mpr s.hCinR)",
-   "refine ⟨s.c + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩",
-   "· intro hdvd",
-   "have hcd : s.c ∣ s.rm.rake.d := (Nat.dvd_add_iff_right (dvd_refl s.c)).mpr hdvd",
-   "have hle : s.c ≤ s.p.val := s.hdfac s.c hC hcd",
-   "have hgt : s.c > s.p.val := r_gt_p s.p.val s.c s.hCinR",
-   "omega",
-   "· show s.rm.rake.term (m₀ + s.rm.rake.ks.length) = _",
-   "rw [Rake.term_add_len, hm₀]"
+   "∃ n m, ¬ s.c ∣ n ∧ s.rm.term m = n :=",
+   "s.toSiftedRake.survivor_of_mem hC (R_anti s.hsieved s.hCinR)"
   ],
   "decl": "RakeSieve.survivor",
   "whole": true
  },
- "RakeSieve.lean:75-75": {
+ "RakeSieve.lean:23-30": {
   "text": [
-   "refine ⟨s.c + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩"
-  ]
+   "structure SiftedRake where",
+   "prop : Nat → Prop",
+   "rm : RakeMap prop",
+   "sieved : NPrime          -- the last prime whose multiples were removed",
+   "hprop : ∀ n:Nat, prop n ↔ n ∈ R sieved",
+   "-- every prime factor of the rake's period is one of the primes sifted so far.",
+   "-- (the period is their product, p#.) This is what lets the rake prove it never runs empty.",
+   "hdfac : ∀ q, Nat.Prime q → q ∣ rm.rake.d → q ≤ sieved.val"
+  ],
+  "decl": "SiftedRake",
+  "whole": true
  },
- "RakeSieve.lean:77-80": {
+ "RakeSieve.lean:230-259": {
   "text": [
-   "have hcd : s.c ∣ s.rm.rake.d := (Nat.dvd_add_iff_right (dvd_refl s.c)).mpr hdvd",
-   "have hle : s.c ≤ s.p.val := s.hdfac s.c hC hcd",
-   "have hgt : s.c > s.p.val := r_gt_p s.p.val s.c s.hCinR",
-   "omega"
-  ]
- },
- "RakeSieve.lean:78-78": {
-  "text": [
-   "have hle : s.c ≤ s.p.val := s.hdfac s.c hC hcd"
-  ]
- },
- "RakeSieve.lean:82-82": {
-  "text": [
-   "rw [Rake.term_add_len, hm₀]"
-  ]
- },
- "RakeSieve.lean:84-136": {
-  "text": [
-   "def next (rs₀ : RakeSieve) (hC₀: Nat.Prime rs₀.c) (hNS: nosk' rs₀.p rs₀.c): RakeSieve :=",
-   "let h₀ := rs₀.prop",
-   "have hh₀ : ∀n, h₀ n ↔ n ∈ R rs₀.p := rs₀.hprop",
-   "have hCR₀ := rs₀.hCinR",
-   "have hpgt:PrimeGt rs₀.p rs₀.c := by",
-   "constructor",
-   "· exact hC₀",
-   "· exact r_gt_p (↑rs₀.p) rs₀.c hCR₀",
-   "have hmin: ∀ q < rs₀.c, ¬PrimeGt (↑rs₀.p) q := by",
-   "simp_all; intro q hq hq'; apply hNS at hq'; omega",
-   "let c' : MinPrimeGt rs₀.p := { p:=rs₀.c, hpgt:=hpgt, hmin:=hmin}",
-   "",
-   "-- to call `rem`, we have to prove that it won't remove everything.",
-   "-- the rake supplies its own witness, c + d (see `survivor`).",
-   "have hsurv : ∃n m, ¬rs₀.c ∣ n ∧ rs₀.rm.term m = n := rs₀.survivor hC₀",
-   "",
-   "-- now we can use this fact to remove multiples of c",
-   "let rs := rs₀.rm.rem c'.p (Nat.Prime.pos hC₀) hsurv",
-   "let c₁ := rs.rake.term 0",
-   "have hc₁: ∃ i, rs.rake.term i = c₁ := by",
-   "exact exists_apply_eq_apply (fun a => rs.rake.term a) 0",
-   "let h₁ := rs.pred",
-   "have hh₁ : ∀n, h₁ n ↔ h₀ n ∧ ¬(c'.p∣n) := by",
-   "intro n",
-   "rfl",
-   "have hprop : ∀n, h₁ n ↔ n ∈ R c'.p := by",
-   "intro n; exact r_next_prop (hh₀ n) (hh₁ n)",
-   "{ prop := rs.pred, rm := rs, p := ⟨c'.p, hC₀⟩, c := c₁,",
-   "hprop := hprop",
-   "hCinR := by",
-   "show c₁ ∈ R c'.p",
-   "· have : h₁ c₁ := by rw[← rs.hbij] at hc₁; exact hc₁",
-   "specialize hprop c₁",
-   "exact hprop.mp this",
+   "def pop (s : SiftedRake) (p : NPrime) (hsp : (s.sieved : Nat) ≤ p) (c : Nat) (q : List Nat)",
+   "(hsort : (c :: q).Pairwise (· < ·))",
+   "(hmem : ∀ n, n ∈ c :: q ↔ n ∈ R s.sieved ∧ (p : Nat) < n ∧ n < s.bound) : RakeSieve :=",
+   "have hc := (hmem c).mp List.mem_cons_self",
+   "have hlt : ∀ n ∈ q, c < n := (List.pairwise_cons.mp hsort).1",
+   "{ s with",
+   "p := p, c := c, q := q",
+   "hsieved := hsp",
+   "hCinR := prime_mem_R (s.prime_of_lt_bound hc.1 hc.2.2) hc.2.1",
    "hRmin := by",
-   "dsimp[c₁,p,h₁] at *",
+   "-- anything smaller would be below the bound, so it would be in the list, after c.",
    "intro r hr",
-   "have : ∃k, rs.rake.term k = r := by",
-   "exact (rs.hbij r).mp ((hprop r).mpr hr)",
-   "obtain ⟨k, hk⟩ := this",
-   "rw[←hk]",
-   "exact rs.min_term_zero k",
-   "hdfac := by",
-   "-- the new period is d * c: its prime factors are those of d (all ≤ p < c) and c itself.",
-   "intro q hq hqd",
-   "have hd : rs.rake.d = rs₀.rm.rake.d * rs₀.c := RakeMap.rem_d _ _ _ _",
-   "rw [hd] at hqd",
-   "show q ≤ rs₀.c",
-   "rcases (Nat.Prime.dvd_mul hq).mp hqd with h | h",
-   "· have h₁ := rs₀.hdfac q hq h",
-   "have h₂ : rs₀.c > rs₀.p.val := r_gt_p rs₀.p.val rs₀.c hCR₀",
+   "by_contra h",
+   "have hrc : r < c := by omega",
+   "have hin := (hmem r).mpr ⟨R_anti hsp hr, r_gt_p _ _ hr, hrc.trans hc.2.2⟩",
+   "rcases List.mem_cons.mp hin with h' | h'",
+   "· omega",
+   "· have := hlt r h'",
    "omega",
-   "· exact Nat.le_of_dvd hC₀.pos h }"
+   "hqsort := (List.pairwise_cons.mp hsort).2",
+   "hq := by",
+   "intro n",
+   "constructor",
+   "· intro hn",
+   "have := (hmem n).mp (List.mem_cons_of_mem c hn)",
+   "exact ⟨this.1, hlt n hn, this.2.2⟩",
+   "· intro ⟨hR, hcn, hb⟩",
+   "rcases List.mem_cons.mp ((hmem n).mpr ⟨hR, hc.2.1.trans hcn, hb⟩) with h | h",
+   "· omega",
+   "· exact h }"
+  ],
+  "decl": "RakeSieve.pop",
+  "whole": true
+ },
+ "RakeSieve.lean:264-282": {
+  "text": [
+   "def refill (s : SiftedRake) (p : NPrime) (hsp : (s.sieved : Nat) ≤ p) : RakeSieve :=",
+   "match h : s.primesAfter p with",
+   "| c :: q => pop s p hsp c q (h ▸ s.primesAfter_sorted p) (h ▸ s.mem_primesAfter p)",
+   "| [] =>",
+   "if heq : (s.sieved : Nat) = p then",
+   "{ s with",
+   "p := p, c := s.head, q := s.primesAfter s.head",
+   "hsieved := hsp",
+   "hCinR := heq ▸ s.head_mem_R",
+   "hRmin := heq ▸ s.head_le",
+   "hqsort := s.primesAfter_sorted _",
+   "hq := s.mem_primesAfter _ }",
+   "else",
+   "refill s.sift p (s.head_le p (prime_mem_R p.prop (by omega)))",
+   "termination_by (p : Nat) - s.sieved",
+   "decreasing_by",
+   "have h₁ := s.sieved_lt_head",
+   "have h₂ := s.sift_sieved",
+   "omega"
+  ],
+  "decl": "RakeSieve.refill",
+  "whole": true
+ },
+ "RakeSieve.lean:27-27": {
+  "text": [
+   "hprop : ∀ n:Nat, prop n ↔ n ∈ R sieved"
+  ]
+ },
+ "RakeSieve.lean:278-278": {
+  "text": [
+   "termination_by (p : Nat) - s.sieved"
+  ]
+ },
+ "RakeSieve.lean:293-300": {
+  "text": [
+   "def next (s : RakeSieve) (hC : Nat.Prime s.c) (_hNS : nosk' s.p s.c) : RakeSieve :=",
+   "have hsc : (s.sieved : Nat) ≤ s.c := by",
+   "have h₁ := s.hsieved",
+   "have h₂ := r_gt_p _ _ s.hCinR",
+   "omega",
+   "match h : s.q with",
+   "| c' :: q' => pop s.toSiftedRake ⟨s.c, hC⟩ hsc c' q' (h ▸ s.hqsort) (h ▸ s.hq)",
+   "| [] => refill s.toSiftedRake ⟨s.c, hC⟩ hsc"
   ],
   "decl": "RakeSieve.next",
   "whole": true
  },
- "RakeSieve.lean:98-98": {
+ "RakeSieve.lean:30-30": {
   "text": [
-   "have hsurv : ∃n m, ¬rs₀.c ∣ n ∧ rs₀.rm.term m = n := rs₀.survivor hC₀"
+   "hdfac : ∀ q, Nat.Prime q → q ∣ rm.rake.d → q ≤ sieved.val"
+  ]
+ },
+ "RakeSieve.lean:300-300": {
+  "text": [
+   "| [] => refill s.toSiftedRake ⟨s.c, hC⟩ hsc"
+  ]
+ },
+ "RakeSieve.lean:302-307": {
+  "text": [
+   "theorem next_p (s : RakeSieve) (hC : Nat.Prime s.c) (hNS : nosk' s.p s.c) :",
+   "((s.next hC hNS).p : Nat) = s.c := by",
+   "unfold next",
+   "split",
+   "· rfl",
+   "· exact congrArg Subtype.val (refill_p _ _ _)"
+  ],
+  "decl": "RakeSieve.next_p",
+  "whole": true
+ },
+ "RakeSieve.lean:317-328": {
+  "text": [
+   "instance : PrimeSieveState RakeSieve where",
+   "P x := x.p",
+   "C x := x.c",
+   "next := .next",
+   "hNext := by",
+   "intro s hC hNS s' hs'",
+   "subst hs'",
+   "have hp := s.next_p hC hNS",
+   "refine ⟨hp, ?_⟩",
+   "have := r_gt_p _ _ (s.next hC hNS).hCinR",
+   "show (s.next hC hNS).c > s.c",
+   "omega"
+  ],
+  "decl": "RakeSieve.instPrimeSieveStateRakeSieve",
+  "whole": true
+ },
+ "RakeSieve.lean:319-319": {
+  "text": [
+   "C x := x.c"
+  ]
+ },
+ "RakeSieve.lean:320-320": {
+  "text": [
+   "next := .next"
+  ]
+ },
+ "RakeSieve.lean:326-326": {
+  "text": [
+   "have := r_gt_p _ _ (s.next hC hNS).hCinR"
+  ]
+ },
+ "RakeSieve.lean:332-334": {
+  "text": [
+   "instance : PrimeSieveDriver RakeSieve where",
+   "hCinR x := by dsimp[C]; dsimp[P]; exact x.hCinR",
+   "hRmin x := by dsimp[C]; dsimp[P]; exact x.hRmin"
+  ],
+  "decl": "RakeSieve.instPrimeSieveDriverRakeSieve",
+  "whole": true
+ },
+ "RakeSieve.lean:349-349": {
+  "text": [
+   "#guard (after 4).p.val = 11 ∧ (after 4).c = 13 ∧ (after 4).sieved.val = 5 ∧"
+  ]
+ },
+ "RakeSieve.lean:352-352": {
+  "text": [
+   "-- the rake stays far behind: at p = 109 only the primes up to 11 are removed (480 sequences)."
+  ]
+ },
+ "RakeSieve.lean:352-354": {
+  "text": [
+   "-- the rake stays far behind: at p = 109 only the primes up to 11 are removed (480 sequences).",
+   "#guard (after 28).p.val = 109 ∧ (after 28).sieved.val = 11 ∧",
+   "(after 28).rm.rake.ks.length = 480"
+  ]
+ },
+ "RakeSieve.lean:40-40": {
+  "text": [
+   "def head (s : SiftedRake) : Nat := s.rm.rake.term 0"
+  ],
+  "decl": "SiftedRake.head",
+  "whole": true
+ },
+ "RakeSieve.lean:45-48": {
+  "text": [
+   "theorem head_le (s : SiftedRake) : ∀ r ∈ R s.sieved, s.head ≤ r := by",
+   "intro r hr",
+   "obtain ⟨k, hk⟩ := (s.term_iff_mem_R r).mpr hr",
+   "exact hk ▸ s.rm.min_term_zero k"
+  ],
+  "decl": "SiftedRake.head_le",
+  "whole": true
+ },
+ "RakeSieve.lean:54-65": {
+  "text": [
+   "theorem head_prime (s : SiftedRake) : Nat.Prime s.head := by",
+   "have hR := s.head_mem_R",
+   "have h2 : 2 ≤ s.head := hR.left",
+   "have hf : Nat.Prime (Nat.minFac s.head) := Nat.minFac_prime (by omega)",
+   "have hdvd := Nat.minFac_dvd s.head",
+   "have hgt : (s.sieved : Nat) < Nat.minFac s.head := by",
+   "by_contra h",
+   "exact hR.right _ (by omega) hf hdvd",
+   "have h₁ := s.head_le _ (prime_mem_R hf hgt)",
+   "have h₂ := Nat.le_of_dvd (by omega) hdvd",
+   "have : Nat.minFac s.head = s.head := by omega",
+   "exact this ▸ hf"
+  ],
+  "decl": "SiftedRake.head_prime",
+  "whole": true
+ },
+ "RakeSieve.lean:76-86": {
+  "text": [
+   "theorem survivor_of_mem (s : SiftedRake) {j : Nat} (hj : Nat.Prime j) (hjR : j ∈ R s.sieved) :",
+   "∃ n m, ¬ j ∣ n ∧ s.rm.term m = n := by",
+   "obtain ⟨m₀, hm₀⟩ := (s.term_iff_mem_R j).mpr hjR",
+   "refine ⟨j + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩",
+   "· intro hdvd",
+   "have hjd : j ∣ s.rm.rake.d := (Nat.dvd_add_iff_right (dvd_refl j)).mpr hdvd",
+   "have hle : j ≤ s.sieved.val := s.hdfac j hj hjd",
+   "have hgt : j > s.sieved.val := r_gt_p s.sieved.val j hjR",
+   "omega",
+   "· show s.rm.rake.term (m₀ + s.rm.rake.ks.length) = _",
+   "rw [Rake.term_add_len, hm₀]"
+  ],
+  "decl": "SiftedRake.survivor_of_mem",
+  "whole": true
+ },
+ "RakeSieve.lean:79-79": {
+  "text": [
+   "refine ⟨j + s.rm.rake.d, m₀ + s.rm.rake.ks.length, ?_, ?_⟩"
+  ]
+ },
+ "RakeSieve.lean:81-84": {
+  "text": [
+   "have hjd : j ∣ s.rm.rake.d := (Nat.dvd_add_iff_right (dvd_refl j)).mpr hdvd",
+   "have hle : j ≤ s.sieved.val := s.hdfac j hj hjd",
+   "have hgt : j > s.sieved.val := r_gt_p s.sieved.val j hjR",
+   "omega"
+  ]
+ },
+ "RakeSieve.lean:82-82": {
+  "text": [
+   "have hle : j ≤ s.sieved.val := s.hdfac j hj hjd"
+  ]
+ },
+ "RakeSieve.lean:86-86": {
+  "text": [
+   "rw [Rake.term_add_len, hm₀]"
+  ]
+ },
+ "RakeSieve.lean:90-112": {
+  "text": [
+   "def sift (s : SiftedRake) : SiftedRake :=",
+   "-- the head is the least prime above `sieved`: a smaller one would still be in the rake.",
+   "let j : MinPrimeGt s.sieved :=",
+   "{ p := s.head, hpgt := ⟨s.head_prime, s.sieved_lt_head⟩",
+   "hmin := by",
+   "intro q hq hq'",
+   "have := s.head_le q (prime_mem_R hq'.1 hq'.2)",
+   "omega }",
+   "-- to call `rem`, we have to prove that it won't remove everything (see `survivor_of_mem`).",
+   "let rm' := s.rm.rem j.p s.head_prime.pos (s.survivor_of_mem s.head_prime s.head_mem_R)",
+   "{ prop := rm'.pred, rm := rm', sieved := ⟨j.p, s.head_prime⟩",
+   "hprop := fun n => r_next_prop (m := j) (h₁ := rm'.pred) (s.hprop n) Iff.rfl",
+   "hdfac := by",
+   "-- the new period is d * j: its prime factors are those of d (all ≤ sieved < j) and j itself.",
+   "intro q hq hqd",
+   "have hd : rm'.rake.d = s.rm.rake.d * s.head := RakeMap.rem_d _ _ _ _",
+   "rw [hd] at hqd",
+   "show q ≤ s.head",
+   "rcases (Nat.Prime.dvd_mul hq).mp hqd with h | h",
+   "· have h₁ := s.hdfac q hq h",
+   "have h₂ := s.sieved_lt_head",
+   "omega",
+   "· exact Nat.le_of_dvd s.head_prime.pos h }"
+  ],
+  "decl": "SiftedRake.sift",
+  "whole": true
+ },
+ "RakeSieve.lean:93-93": {
+  "text": [
+   "{ p := s.head, hpgt := ⟨s.head_prime, s.sieved_lt_head⟩"
+  ]
+ },
+ "RakeSieve.lean:99-99": {
+  "text": [
+   "let rm' := s.rm.rem j.p s.head_prime.pos (s.survivor_of_mem s.head_prime s.head_mem_R)"
   ]
  },
  "Results.lean:11-12": {
@@ -1619,6 +1736,32 @@
   "text": [
    "exists_prime_gt_of_primeGen ({ state := RakeSieve.init } : PrimeSieve RakeSieve) n"
   ]
+ },
+ "Results.lean:52-53": {
+  "text": [
+   "theorem results_mem_R_lt_sq_prime {P n : Nat} (hn : n ∈ R P) (hlt : n < P ^ 2) : Nat.Prime n :=",
+   "mem_R_lt_sq_prime hn hlt"
+  ],
+  "decl": "results_mem_R_lt_sq_prime",
+  "whole": true
+ },
+ "Results.lean:57-59": {
+  "text": [
+   "theorem results_rakeSieve_mem_queue_iff (s : RakeSieve) (n : Nat) :",
+   "n ∈ s.q ↔ Nat.Prime n ∧ s.c < n ∧ n < s.bound :=",
+   "s.mem_q_iff n"
+  ],
+  "decl": "results_rakeSieve_mem_queue_iff",
+  "whole": true
+ },
+ "Results.lean:62-64": {
+  "text": [
+   "theorem results_rakeSieve_step_keeps_rake (s : RakeSieve) (h : s.q ≠ []) :",
+   "(nextState s).toSiftedRake = s.toSiftedRake :=",
+   "s.next_rake_of_q_ne_nil (c_prime RakeSieve s) (no_skipped_prime RakeSieve s) h"
+  ],
+  "decl": "results_rakeSieve_step_keeps_rake",
+  "whole": true
  },
  "SimpleGen.lean:16-22": {
   "text": [
